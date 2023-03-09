@@ -7,18 +7,17 @@ public class ScriptRuntime {
     private String language;
     private String runtime;
 
-    private boolean cached;
+    private String version;
 
-    public ScriptRuntime(String language, String runtime) {
+    public ScriptRuntime(String language, String runtime, String version) {
         this.language = language;
         this.runtime = runtime;
-        this.cached = false;
+        this.version = version;
     }
 
     public ScriptRuntime(String language, String runtime, boolean cached) {
         this.language = language;
         this.runtime = runtime;
-        this.cached = cached;
     }
 
 }

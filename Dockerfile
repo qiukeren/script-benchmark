@@ -12,5 +12,7 @@ RUN mvn clean package -Dmaven.test.skip=true
 #
 FROM docker.io/library/openjdk:8-oracle
 COPY scripts /scripts
-COPY --from=build /src/target/oracle-jdk8-nashorn-1.0-SNAPSHOT.jar /benchmark.jar
+ENV MAX_SECOND 1000
+ENV MAX_ROUND 1000000
+COPY --from=build /src/target/jdk8-nashorn-1.0-SNAPSHOT.jar /benchmark.jar
 ENTRYPOINT ["java","-jar","/benchmark.jar"]

@@ -5,9 +5,12 @@ import lombok.Data;
 @Data
 public class Output {
 
-    public Output(Language language, String runtime, ScriptFile scriptFileMeta, Long counter, Long totalNs) {
+    private final boolean cached;
+
+    public Output(Language language, ScriptRuntime runtime, boolean cached, ScriptFile scriptFileMeta, Long counter, Long totalNs) {
         this.hostLanguage = System.getProperty("java.vendor") + " " + System.getProperty("java.version");
         this.language = language.getLanguage();
+        this.cached = cached;
         this.runtime = runtime;
         this.script = scriptFileMeta.getName();
         this.parameter = scriptFileMeta.getParameter();
@@ -18,7 +21,7 @@ public class Output {
 
     private String hostLanguage;
     private String language;
-    private String runtime;
+    private ScriptRuntime runtime;
 
     private String script;
 

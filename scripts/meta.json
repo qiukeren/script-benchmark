@@ -15,12 +15,12 @@
       },
       {
         "name": "basicarray",
-        "parameter": "-",
+        "parameter": "",
         "script": "basicarray.js"
       },
       {
         "name": "basicoperations",
-        "parameter": "-",
+        "parameter": "",
         "script": "basicoperations.js"
       }
     ]
@@ -41,7 +41,7 @@
       },
       {
         "name": "basicoperations",
-        "parameter": "-",
+        "parameter": "",
         "script": "basicoperations.py"
       }
     ]

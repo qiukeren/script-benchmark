@@ -2,9 +2,13 @@ package org.benchmark;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import jdk.nashorn.api.scripting.NashornException;
+import org.apache.commons.lang3.StringUtils;
 import org.benchmark.model.Language;
 import org.benchmark.model.Output;
 import org.benchmark.model.ScriptRuntime;
+import org.luaj.vm2.Lua;
+import org.python.antlr.PythonTree;
 import org.python.core.Options;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,20 +24,21 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 
 public class Main {
 
     private static final Logger log = LoggerFactory.getLogger(Main.class);
 
-    private static final Long timeout = 10L * 1000 * 1000 * 1000;
-    private static final Long repeatTime = 1000L;
+    private static Long maxTimeout = 10L * 1000 * 1000 * 1000;
+    private static Long maxRound = 1000L;
 
     private static final List<ScriptRuntime> SCRIPT_RUNTIMES =
             Arrays.asList(
-                    new ScriptRuntime("javascript", "nashorn"),
-                    new ScriptRuntime("lua", "luaj"),
-                    new ScriptRuntime("python", "jython")
+                    new ScriptRuntime("javascript", "nashorn", NashornException.class.getPackage().getImplementationVersion()),
+                    new ScriptRuntime("lua", "luaj", Lua.class.getPackage().getImplementationVersion()),
+                    new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion())
             );
 
     private static String loadMeta() throws FileNotFoundException {
@@ -64,15 +69,28 @@ public class Main {
         return new java.util.Scanner(file, "UTF8").useDelimiter("\\Z").next();
     }
 
+    public static void printEnv() {
+        Map<String, String> envs = System.getenv();
+        envs.forEach((k, v) -> {
+            log.info("ENV {} {}", k, v);
+        });
+    }
+
     public static void main(String[] args) throws FileNotFoundException {
-        List<Output> outputs = new ArrayList<>();
+        printEnv();
+        if (!StringUtils.isEmpty(System.getenv("MAX_SECOND"))) {
+            maxTimeout = Long.parseLong(System.getenv("MAX_SECOND")) * 1000 * 1000 * 1000;
+        }
+        if (!StringUtils.isEmpty(System.getenv("MAX_ROUND"))) {
+            maxRound = Long.parseLong(System.getenv("MAX_ROUND"));
+        }
 
         Options.importSite = false;
 
         String meta = loadMeta();
 
-        Gson gson = new Gson();
-        List<Language> languages = gson.fromJson(meta, new TypeToken<List<Language>>() {
+        Gson g = new Gson();
+        List<Language> languages = g.fromJson(meta, new TypeToken<List<Language>>() {
         }.getType());
 
         languages.forEach(language -> {
@@ -96,12 +114,12 @@ public class Main {
                                 actualScript.eval();
 
                                 scriptEnd = System.nanoTime();
-                                if ((scriptEnd - scriptStart) > timeout || scriptRepeat >= repeatTime) {
+                                if ((scriptEnd - scriptStart) > maxTimeout || scriptRepeat >= maxRound) {
                                     break;
                                 }
                             }
-                            Output o = new Output(language, scriptRuntime.getRuntime(), scriptMeta, scriptRepeat, scriptEnd - scriptStart);
-                            outputs.add(o);
+                            Output o = new Output(language, scriptRuntime, false, scriptMeta, scriptRepeat, scriptEnd - scriptStart);
+                            log.info("OUTPUT {}", g.toJson(o));
 
                         } catch (Exception e) {
                             e.printStackTrace();
@@ -127,14 +145,13 @@ public class Main {
                                 actualScript.eval();
 
                                 scriptEnd = System.nanoTime();
-                                if ((scriptEnd - scriptStart) > timeout || scriptRepeat >= repeatTime) {
+                                if ((scriptEnd - scriptStart) > maxTimeout || scriptRepeat >= maxRound) {
                                     break;
                                 }
                             }
 
-                            Output o = new Output(language, scriptRuntime.getRuntime() + "-cache", scriptMeta, scriptRepeat, scriptEnd - scriptStart);
-                            outputs.add(o);
-
+                            Output o = new Output(language, scriptRuntime, true, scriptMeta, scriptRepeat, scriptEnd - scriptStart);
+                            log.info("OUTPUT {}", g.toJson(o));
                         } catch (Exception e) {
                             e.printStackTrace();
                         }
@@ -143,7 +160,6 @@ public class Main {
             });
         });
 
-        Gson g = new Gson();
-        outputs.forEach(o -> log.info("{}", g.toJson(o)));
+
     }
 }
