@@ -1,0 +1,65 @@
+[
+  {
+    "language": "javascript",
+    "scripts": [
+      {
+        "name": "fibonacci",
+        "parameter": "10",
+        "script": "fibonacci-10.js",
+        "result": 55
+      },
+      {
+        "name": "fibonacci",
+        "parameter": "40",
+        "script": "fibonacci-40.js"
+      },
+      {
+        "name": "basicarray",
+        "parameter": "-",
+        "script": "basicarray.js"
+      },
+      {
+        "name": "basicoperations",
+        "parameter": "-",
+        "script": "basicoperations.js"
+      }
+    ]
+  },
+  {
+    "language": "python",
+    "scripts": [
+      {
+        "name": "fibonacci",
+        "parameter": "10",
+        "script": "fibonacci-10.py",
+        "result": 55
+      },
+      {
+        "name": "fibonacci",
+        "parameter": "40",
+        "script": "fibonacci-40.py"
+      },
+      {
+        "name": "basicoperations",
+        "parameter": "-",
+        "script": "basicoperations.py"
+      }
+    ]
+  },
+  {
+    "language": "lua",
+    "scripts": [
+      {
+        "name": "fibonacci",
+        "parameter": "10",
+        "script": "fibonacci-10.lua",
+        "result": 55
+      },
+      {
+        "name": "fibonacci",
+        "parameter": "40",
+        "script": "fibonacci-40.lua"
+      }
+    ]
+  }
+]

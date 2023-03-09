@@ -1,0 +1,13 @@
+var x = 5;
+
+var y = 10;
+
+var z = x + y;
+
+z = y - x;
+
+z = x * y;
+
+z = y / x;
+
+z = x % 2;
