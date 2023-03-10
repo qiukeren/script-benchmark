@@ -2,11 +2,13 @@ package org.benchmark;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.googlecode.aviator.runtime.type.AviatorBoolean;
 import jdk.nashorn.api.scripting.NashornException;
 import org.apache.commons.lang3.StringUtils;
 import org.benchmark.model.Language;
 import org.benchmark.model.Output;
 import org.benchmark.model.ScriptRuntime;
+import org.codehaus.groovy.tools.GroovyClass;
 import org.luaj.vm2.Lua;
 import org.python.antlr.PythonTree;
 import org.python.core.Options;
@@ -38,7 +40,9 @@ public class Main {
             Arrays.asList(
                     new ScriptRuntime("javascript", "nashorn", NashornException.class.getPackage().getImplementationVersion()),
                     new ScriptRuntime("lua", "luaj", Lua.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion())
+                    new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion()),
+                    new ScriptRuntime("aviator", "aviator", AviatorBoolean.class.getPackage().getImplementationVersion()),
+                    new ScriptRuntime("groovy", "groovy", GroovyClass.class.getPackage().getImplementationVersion())
             );
 
     private static String loadMeta() throws FileNotFoundException {
@@ -77,7 +81,7 @@ public class Main {
     }
 
     public static void main(String[] args) throws FileNotFoundException {
-        printEnv();
+        //printEnv();
         if (!StringUtils.isEmpty(System.getenv("MAX_SECOND"))) {
             maxTimeout = Long.parseLong(System.getenv("MAX_SECOND")) * 1000 * 1000 * 1000;
         }

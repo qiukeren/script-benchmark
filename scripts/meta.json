@@ -61,5 +61,37 @@
         "script": "fibonacci-40.lua"
       }
     ]
+  },
+  {
+    "language": "aviator",
+    "scripts": [
+      {
+        "name": "fibonacci",
+        "parameter": "10",
+        "script": "fibonacci-10.av",
+        "result": 55
+      },
+      {
+        "name": "fibonacci",
+        "parameter": "40",
+        "script": "fibonacci-40.av"
+      }
+    ]
+  },
+  {
+    "language": "groovy",
+    "scripts": [
+      {
+        "name": "fibonacci",
+        "parameter": "10",
+        "script": "fibonacci-10.groovy",
+        "result": 55
+      },
+      {
+        "name": "fibonacci",
+        "parameter": "40",
+        "script": "fibonacci-40.groovy"
+      }
+    ]
   }
 ]
