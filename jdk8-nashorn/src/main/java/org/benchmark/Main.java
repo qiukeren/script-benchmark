@@ -23,7 +23,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -81,7 +80,7 @@ public class Main {
     }
 
     public static void main(String[] args) throws FileNotFoundException {
-        //printEnv();
+        printEnv();
         if (!StringUtils.isEmpty(System.getenv("MAX_SECOND"))) {
             maxTimeout = Long.parseLong(System.getenv("MAX_SECOND")) * 1000 * 1000 * 1000;
         }
@@ -104,9 +103,9 @@ public class Main {
                         try {
                             String scriptString = load(language.getLanguage(), scriptMeta.getScript());
 
-                            long scriptRepeat = 1;
-                            long scriptStart = System.nanoTime();
-                            long scriptEnd = 0;
+                            long scriptRepeat;
+                            final long scriptStart = System.nanoTime();
+                            long scriptEnd;
 
                             for (scriptRepeat = 1; ; scriptRepeat++) {
 
@@ -139,9 +138,9 @@ public class Main {
                             actualScript = compilable.compile(script);
 
 
-                            long scriptRepeat = 1;
-                            long scriptStart = System.nanoTime();
-                            long scriptEnd = 0;
+                            long scriptRepeat;
+                            final long scriptStart = System.nanoTime();
+                            long scriptEnd;
 
 
                             for (scriptRepeat = 1; ; scriptRepeat++) {
