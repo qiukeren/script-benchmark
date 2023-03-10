@@ -64,7 +64,7 @@ func main() {
 		r.Write([]byte("\n"))
 
 		table := tablewriter.NewWriter(r)
-		table.SetHeader([]string{"Language", "Script Runtime", "Script", "Parameter", "Avg Mill Sec", "Counter", "Total Sec"})
+		table.SetHeader([]string{"Language", "Script Runtime", "Script", "Parameter", "Avg Mill Sec", "Counter"})
 
 		data := [][]string{}
 
@@ -82,8 +82,7 @@ func main() {
 				o.Script,
 				o.Parameter,
 				fmt.Sprintf("%.3f", o.TotalNs/o.Counter/1000/1000),
-				fmt.Sprintf("%.0f", o.Counter),
-				fmt.Sprintf("%.2f", o.TotalNs/1000/1000/1000),
+				fmt.Sprintf("%.2fS / %.0f", o.TotalNs/1000/1000/1000, o.Counter),
 			)
 			data = append(data, row)
 		}
