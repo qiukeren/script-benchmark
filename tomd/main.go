@@ -50,7 +50,7 @@ func main() {
 	data := [][]string{}
 
 	table := tablewriter.NewWriter(r)
-	table.SetHeader([]string{"Host Language", "Language", "Script Runtime", "Script", "Parameter", "Avg Mill Sec", "Counter"})
+	table.SetHeader([]string{"Host Language", "Language", "Script Runtime", "Script", "Parameter", "Avg Mill Sec", "Counter", "Total Sec"})
 
 	for _, output := range outputs {
 		if strings.TrimSpace(output) == "" {
@@ -72,6 +72,7 @@ func main() {
 			o.Parameter,
 			fmt.Sprintf("%.2f", o.TotalNs/o.Counter/1000/1000),
 			fmt.Sprintf("%.0f", o.Counter),
+			fmt.Sprintf("%.0f", o.TotalNs/1000/1000/1000),
 		)
 		data = append(data, row)
 	}
