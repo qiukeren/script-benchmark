@@ -70,7 +70,7 @@ func main() {
 			runtime,
 			o.Script,
 			o.Parameter,
-			fmt.Sprintf("%.2f", o.TotalNs/o.Counter/1000/1000),
+			fmt.Sprintf("%.3f", o.TotalNs/o.Counter/1000/1000),
 			fmt.Sprintf("%.0f", o.Counter),
 			fmt.Sprintf("%.0f", o.TotalNs/1000/1000/1000),
 		)
