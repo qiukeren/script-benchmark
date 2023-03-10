@@ -47,38 +47,53 @@ func main() {
 	r.Write([]byte("\n"))
 	r.Write([]byte("\n"))
 
-	data := [][]string{}
-
-	table := tablewriter.NewWriter(r)
-	table.SetHeader([]string{"Host Language", "Language", "Script Runtime", "Script", "Parameter", "Avg Mill Sec", "Counter", "Total Sec"})
+	var hostLanguages = map[string][]Output{}
 
 	for _, output := range outputs {
 		if strings.TrimSpace(output) == "" {
 			continue
 		}
-		var row []string
 		var o Output
 		json.Unmarshal([]byte(output), &o)
-
-		runtime := o.ScriptRuntime.Runtime + " " + o.ScriptRuntime.Version
-		if o.Cached {
-			runtime = runtime + "(Singleton)"
-		}
-		row = append(row,
-			o.HostLanguage,
-			o.Language,
-			runtime,
-			o.Script,
-			o.Parameter,
-			fmt.Sprintf("%.3f", o.TotalNs/o.Counter/1000/1000),
-			fmt.Sprintf("%.0f", o.Counter),
-			fmt.Sprintf("%.0f", o.TotalNs/1000/1000/1000),
-		)
-		data = append(data, row)
+		hostLanguages[o.HostLanguage] = append(hostLanguages[o.HostLanguage], o)
 	}
-	table.SetBorders(tablewriter.Border{Left: true, Top: false, Right: true, Bottom: false})
-	table.SetCenterSeparator("|")
-	table.AppendBulk(data)
 
-	table.Render()
+	for hostLanguage, outputs := range hostLanguages {
+		r.Write([]byte("### Generate:" + hostLanguage))
+		r.Write([]byte("\n"))
+		r.Write([]byte("\n"))
+
+		table := tablewriter.NewWriter(r)
+		table.SetHeader([]string{"Language", "Script Runtime", "Script", "Parameter", "Avg Mill Sec", "Counter", "Total Sec"})
+
+		data := [][]string{}
+
+		for _, o := range outputs {
+
+			var row []string
+
+			runtime := o.ScriptRuntime.Runtime + " " + o.ScriptRuntime.Version
+			if o.Cached {
+				runtime = runtime + "(Singleton)"
+			}
+			row = append(row,
+				o.Language,
+				runtime,
+				o.Script,
+				o.Parameter,
+				fmt.Sprintf("%.3f", o.TotalNs/o.Counter/1000/1000),
+				fmt.Sprintf("%.0f", o.Counter),
+				fmt.Sprintf("%.2f", o.TotalNs/1000/1000/1000),
+			)
+			data = append(data, row)
+		}
+		table.SetBorders(tablewriter.Border{Left: true, Top: false, Right: true, Bottom: false})
+		table.SetCenterSeparator("|")
+		table.AppendBulk(data)
+
+		table.Render()
+
+		r.Write([]byte("\n"))
+		r.Write([]byte("\n"))
+	}
 }

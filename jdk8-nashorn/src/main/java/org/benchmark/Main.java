@@ -15,10 +15,7 @@ import org.python.core.Options;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.script.Compilable;
-import javax.script.CompiledScript;
-import javax.script.ScriptEngine;
-import javax.script.ScriptEngineManager;
+import javax.script.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.nio.file.Path;
@@ -38,6 +35,8 @@ public class Main {
     private static final List<ScriptRuntime> SCRIPT_RUNTIMES =
             Arrays.asList(
                     new ScriptRuntime("javascript", "nashorn", NashornException.class.getPackage().getImplementationVersion()),
+                    new ScriptRuntime("javascript", "graal.js", NashornException.class.getPackage().getImplementationVersion()),
+                    new ScriptRuntime("javascript", "rhino", NashornException.class.getPackage().getImplementationVersion()),
                     new ScriptRuntime("lua", "luaj", Lua.class.getPackage().getImplementationVersion()),
                     new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion()),
                     new ScriptRuntime("aviator", "aviator", AviatorBoolean.class.getPackage().getImplementationVersion()),
@@ -73,6 +72,10 @@ public class Main {
     }
 
     public static void printEnv() {
+        List<ScriptEngineFactory> engines = new ScriptEngineManager().getEngineFactories();
+        engines.forEach(engine -> {
+            log.info("loaded engines: {}", engine);
+        });
         Map<String, String> envs = System.getenv();
         envs.forEach((k, v) -> {
             log.info("ENV {} {}", k, v);
@@ -88,6 +91,7 @@ public class Main {
             maxRound = Long.parseLong(System.getenv("MAX_ROUND"));
         }
 
+        final ScriptEngineManager factory = new ScriptEngineManager();
         Options.importSite = false;
 
         String meta = loadMeta();
@@ -109,8 +113,7 @@ public class Main {
 
                             for (scriptRepeat = 1; ; scriptRepeat++) {
 
-                                ScriptEngineManager factory = new ScriptEngineManager();
-                                ScriptEngine s = factory.getEngineByName(language.getLanguage());
+                                ScriptEngine s = factory.getEngineByName(scriptRuntime.getRuntime());
                                 Compilable compilable = ((Compilable) s);
                                 CompiledScript actualScript = compilable.compile(scriptString);
 
@@ -132,8 +135,7 @@ public class Main {
                             String script = load(language.getLanguage(), scriptMeta.getScript());
 
                             CompiledScript actualScript;
-                            ScriptEngineManager factory = new ScriptEngineManager();
-                            ScriptEngine s = factory.getEngineByName(language.getLanguage());
+                            ScriptEngine s = factory.getEngineByName(scriptRuntime.getRuntime());
                             Compilable compilable = ((Compilable) s);
                             actualScript = compilable.compile(script);
 
@@ -152,7 +154,7 @@ public class Main {
                                     break;
                                 }
                             }
-
+                            log.info("{}", s.getClass().getName());
                             Output o = new Output(language, scriptRuntime, true, scriptMeta, scriptRepeat, scriptEnd - scriptStart);
                             log.info("OUTPUT {}", g.toJson(o));
                         } catch (Exception e) {
