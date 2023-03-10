@@ -3,13 +3,14 @@ package org.benchmark;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.googlecode.aviator.runtime.type.AviatorBoolean;
-import jdk.nashorn.api.scripting.NashornException;
+import com.oracle.truffle.js.parser.GraalJSEvaluator;
 import org.apache.commons.lang3.StringUtils;
 import org.benchmark.model.Language;
 import org.benchmark.model.Output;
 import org.benchmark.model.ScriptRuntime;
 import org.codehaus.groovy.tools.GroovyClass;
 import org.luaj.vm2.Lua;
+import org.mozilla.javascript.RhinoException;
 import org.python.antlr.PythonTree;
 import org.python.core.Options;
 import org.slf4j.Logger;
@@ -34,9 +35,9 @@ public class Main {
 
     private static final List<ScriptRuntime> SCRIPT_RUNTIMES =
             Arrays.asList(
-                    new ScriptRuntime("javascript", "nashorn", NashornException.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("javascript", "graal.js", NashornException.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("javascript", "rhino", NashornException.class.getPackage().getImplementationVersion()),
+                    new ScriptRuntime("javascript", "nashorn", "embedded"),
+                    new ScriptRuntime("javascript", "graal.js", GraalJSEvaluator.class.getPackage().getImplementationVersion()),
+                    new ScriptRuntime("javascript", "rhino", RhinoException.class.getPackage().getImplementationVersion()),
                     new ScriptRuntime("lua", "luaj", Lua.class.getPackage().getImplementationVersion()),
                     new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion()),
                     new ScriptRuntime("aviator", "aviator", AviatorBoolean.class.getPackage().getImplementationVersion()),

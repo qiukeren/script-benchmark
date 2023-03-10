@@ -2,7 +2,6 @@
 # Build stage
 #
 FROM docker.io/library/maven:3.8.6-openjdk-8 AS build
-COPY settings.xml /root/.m2/settings.xml
 COPY jdk8-nashorn /src
 WORKDIR /src
 RUN mvn clean package -Dmaven.test.skip=true
