@@ -14,10 +14,4 @@ public class ScriptRuntime {
         this.runtime = runtime;
         this.version = version;
     }
-
-    public ScriptRuntime(String language, String runtime, boolean cached) {
-        this.language = language;
-        this.runtime = runtime;
-    }
-
 }
