@@ -64,7 +64,7 @@ func main() {
 		r.Write([]byte("\n"))
 
 		table := tablewriter.NewWriter(r)
-		table.SetHeader([]string{"Language", "Script Runtime", "Script", "Parameter", "Avg Mill Sec", "Counter"})
+		table.SetHeader([]string{"Language", "Script Runtime", "Script", "Param", "Avg Mill Sec", "Counter"})
 
 		data := [][]string{}
 
