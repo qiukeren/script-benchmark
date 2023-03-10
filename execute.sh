@@ -3,6 +3,8 @@
 echo "" > bench.log
 echo "" > benchjson.log
 
+docker rm $(docker ps -a -q)
+
 # use podman, may docker does not recognize this.
 docker rmi bench
 docker build -v /root/.m2:/root/.m2 -f Dockerfile-jdk17 -t bench
