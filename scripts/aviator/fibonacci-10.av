@@ -1,8 +1,8 @@
-fib = lambda(n) ->
+fibonacci = lambda(n) ->
   if n <= 1 {
      return n;
   }
-  let v = fib(n - 1) + fib(n - 2);
+  let v = fibonacci(n - 1) + fibonacci(n - 2);
   v
 end;
 

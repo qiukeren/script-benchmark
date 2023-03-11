@@ -93,5 +93,48 @@
         "script": "fibonacci-40.groovy"
       }
     ]
+  },
+  {
+    "language": "ruby",
+    "scripts": [
+      {
+        "name": "fibonacci",
+        "parameter": "10",
+        "script": "fibonacci-10.rb",
+        "result": 55
+      },
+      {
+        "name": "fibonacci",
+        "parameter": "40",
+        "script": "fibonacci-10.rb"
+      }
+    ]
+  },
+  {
+    "language": "kotlin",
+    "scripts": [
+      {
+        "name": "fibonacci",
+        "parameter": "10",
+        "script": "fibonacci-10.kt",
+        "result": 55
+      }
+    ]
+  },
+  {
+    "language": "beanshell",
+    "scripts": [
+      {
+        "name": "fibonacci",
+        "parameter": "10",
+        "script": "fibonacci-10.bsh",
+        "result": 55
+      },
+      {
+        "name": "fibonacci",
+        "parameter": "40",
+        "script": "fibonacci-40.bsh"
+      }
+    ]
   }
 ]

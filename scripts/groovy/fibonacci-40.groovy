@@ -1,13 +1,6 @@
-static def fib(n) {
+def fibonacci(n) {
     if (n <= 1) return n
-
-    def previous = n.valueOf(1), next = previous, sum
-    (n - 2).times {
-        sum = previous
-        previous = next
-        next = sum + previous
-    }
-    next
+    fibonacci(n - 1) + fibonacci(n - 2)
 }
 
-fib(40)
+fibonacci(40)

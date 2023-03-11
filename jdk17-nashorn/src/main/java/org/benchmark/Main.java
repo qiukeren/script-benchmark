@@ -1,5 +1,6 @@
 package org.benchmark;
 
+import bsh.util.BshCanvas;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.googlecode.aviator.runtime.type.AviatorBoolean;
@@ -9,6 +10,7 @@ import org.benchmark.model.Language;
 import org.benchmark.model.Output;
 import org.benchmark.model.ScriptRuntime;
 import org.codehaus.groovy.tools.GroovyClass;
+import org.jruby.ext.jruby.JRubyLibrary;
 import org.luaj.vm2.Lua;
 import org.mozilla.javascript.RhinoException;
 import org.openjdk.nashorn.api.scripting.NashornException;
@@ -34,16 +36,9 @@ public class Main {
     private static Long maxTimeout = 10L * 1000 * 1000 * 1000;
     private static Long maxRound = 1000L;
 
-    private static final List<ScriptRuntime> SCRIPT_RUNTIMES =
-            Arrays.asList(
-                    new ScriptRuntime("javascript", "nashorn", NashornException.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("javascript", "graal.js", GraalJSEvaluator.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("javascript", "rhino", RhinoException.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("lua", "luaj", Lua.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("aviator", "aviator", AviatorBoolean.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("groovy", "groovy", GroovyClass.class.getPackage().getImplementationVersion())
-            );
+    private static final List<ScriptRuntime> SCRIPT_RUNTIMES = Arrays.asList(new ScriptRuntime("javascript", "nashorn", NashornException.class.getPackage().getImplementationVersion()), new ScriptRuntime("javascript", "graal.js", GraalJSEvaluator.class.getPackage().getImplementationVersion()), new ScriptRuntime("javascript", "rhino", RhinoException.class.getPackage().getImplementationVersion()), new ScriptRuntime("lua", "luaj", Lua.class.getPackage().getImplementationVersion()), new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion()), new ScriptRuntime("aviator", "aviator", AviatorBoolean.class.getPackage().getImplementationVersion()), new ScriptRuntime("ruby", "jruby", JRubyLibrary.JRubyConfig.class.getPackage().getImplementationVersion()),
+//                    new ScriptRuntime("kotlin", "kotlin", KotlinVersion.class.getPackage().getImplementationVersion()),
+            new ScriptRuntime("beanshell", "beanshell", BshCanvas.class.getPackage().getImplementationVersion()), new ScriptRuntime("groovy", "groovy", GroovyClass.class.getPackage().getImplementationVersion()));
 
     private static String loadMeta() throws FileNotFoundException {
         String scriptDir = System.getProperty("scriptDir");
@@ -74,9 +69,9 @@ public class Main {
     }
 
     public static void printEnv() {
-        List<ScriptEngineFactory> engines = new ScriptEngineManager().getEngineFactories();
-        engines.forEach(engine -> {
-            log.info("loaded engines: {}", engine);
+        List<ScriptEngineFactory> factories = new ScriptEngineManager().getEngineFactories();
+        factories.forEach(factory -> {
+            log.info("loaded engines: {}/{}/{}/{}", factory.getEngineName(), factory.getEngineVersion(), factory.getLanguageName(), factory.getLanguageVersion());
         });
         Map<String, String> envs = System.getenv();
         envs.forEach((k, v) -> {
@@ -116,10 +111,8 @@ public class Main {
                             for (scriptRepeat = 1; ; scriptRepeat++) {
 
                                 ScriptEngine s = factory.getEngineByName(scriptRuntime.getRuntime());
-                                Compilable compilable = ((Compilable) s);
-                                CompiledScript actualScript = compilable.compile(scriptString);
 
-                                actualScript.eval();
+                                s.eval(scriptString);
 
                                 scriptEnd = System.nanoTime();
                                 if ((scriptEnd - scriptStart) > maxTimeout || scriptRepeat >= maxRound) {
