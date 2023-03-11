@@ -138,6 +138,20 @@
             <version>2.0b6</version>
         </dependency>
 
+        <!-- https://mvnrepository.com/artifact/org.scala-lang/scala3-compiler -->
+        <dependency>
+            <groupId>org.scala-lang</groupId>
+            <artifactId>scala3-compiler_3</artifactId>
+            <version>3.2.2</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/org.scala-lang/scala3-library -->
+        <dependency>
+            <groupId>org.scala-lang</groupId>
+            <artifactId>scala3-library_3</artifactId>
+            <version>3.2.2</version>
+        </dependency>
+
 
     </dependencies>
 
