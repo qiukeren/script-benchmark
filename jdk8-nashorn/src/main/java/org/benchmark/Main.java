@@ -47,7 +47,7 @@ public class Main {
                     new ScriptRuntime("aviator", "aviator", AviatorBoolean.class.getPackage().getImplementationVersion()),
                     new ScriptRuntime("ruby", "jruby", JRubyLibrary.JRubyConfig.class.getPackage().getImplementationVersion()),
 //                    new ScriptRuntime("kotlin", "kotlin", KotlinVersion.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("beanshell", "beanshell", BshCanvas.class.getPackage().getImplementationVersion()),
+                    new ScriptRuntime("beanshell", "beanshell", BshCanvas.class.getPackage().getImplementationVersion().substring(0,5)),
                     new ScriptRuntime("groovy", "groovy", GroovyClass.class.getPackage().getImplementationVersion())
             );
 
