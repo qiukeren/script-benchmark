@@ -8,7 +8,7 @@ docker rm "$(docker ps -a -q)"
 # use podman, may docker does not recognize this.
 docker rmi bench
 docker build -v /root/.m2:/root/.m2 -f Dockerfile-jdk17 -t bench
-docker run -e MAX_SECOND=50 -e MAX_ROUND=100000 bench >> bench.log 2>&1
+docker run -e MAX_SECOND=500 -e MAX_ROUND=100000 bench >> bench.log 2>&1
 docker ps -a
 docker images
 docker rmi "$(docker images |grep '<none>' |awk '{print $3}')"
@@ -17,7 +17,7 @@ docker rmi "$(docker images |grep '<none>' |awk '{print $3}')"
 # use podman, may docker does not recognize this.
 docker rmi bench
 docker build -v /root/.m2:/root/.m2 -f Dockerfile-jdk8 -t bench
-docker run -e MAX_SECOND=50 -e MAX_ROUND=100000 bench >> bench.log 2>&1
+docker run -e MAX_SECOND=500 -e MAX_ROUND=100000 bench >> bench.log 2>&1
 docker ps -a
 docker images
 docker rmi "$(docker images |grep '<none>' |awk '{print $3}')"
