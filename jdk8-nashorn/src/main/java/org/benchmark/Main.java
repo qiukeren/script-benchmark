@@ -129,6 +129,7 @@ public class Main {
                             log.info("OUTPUT {}", g.toJson(o));
 
                         } catch (Exception e) {
+                            log.info("{} {} {}", language, scriptRuntime, scriptMeta);
                             e.printStackTrace();
                         }
 
@@ -159,6 +160,7 @@ public class Main {
                             Output o = new Output(language, scriptRuntime, true, scriptMeta, scriptRepeat, scriptEnd - scriptStart);
                             log.info("OUTPUT {}", g.toJson(o));
                         } catch (Exception e) {
+                            log.info("{} {} {}", language, scriptRuntime, scriptMeta);
                             e.printStackTrace();
                         }
                     }
