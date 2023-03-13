@@ -1,6 +1,5 @@
 package org.benchmark;
 
-import bsh.util.BshCanvas;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.googlecode.aviator.runtime.type.AviatorBoolean;
@@ -48,8 +47,9 @@ public class Main {
             new ScriptRuntime("ruby", "jruby", JRubyLibrary.JRubyConfig.class.getPackage().getImplementationVersion()),
             new ScriptRuntime("kotlin", "kotlin", KotlinVersion.class.getPackage().getImplementationVersion()),
             new ScriptRuntime("scala", "scala", Scala3.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("beanshell", "beanshell", BshCanvas.class.getPackage().getImplementationVersion().substring(0, 5)),
-            new ScriptRuntime("groovy", "groovy", GroovyClass.class.getPackage().getImplementationVersion()));
+            new ScriptRuntime("beanshell", "beanshell", "2.0b6"),
+            new ScriptRuntime("groovy", "groovy", GroovyClass.class.getPackage().getImplementationVersion())
+    );
 
     private static String loadMeta() throws FileNotFoundException {
         String scriptDir = System.getProperty("scriptDir");

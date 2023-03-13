@@ -21,7 +21,7 @@ type Output struct {
 	HostLanguage string `json:"hostLanguage"`
 	Language     string `json:"language"`
 
-	Cached bool `json:"cached"`
+	Compiled bool `json:"compiled"`
 
 	ScriptRuntime ScriptRuntime `json:"runtime"`
 
@@ -73,8 +73,8 @@ func main() {
 			var row []string
 
 			runtime := o.ScriptRuntime.Runtime + " " + o.ScriptRuntime.Version
-			if o.Cached {
-				runtime = runtime + "(Singleton)"
+			if o.Compiled {
+				runtime = runtime + "(Compiled)"
 			}
 			row = append(row,
 				o.Language,

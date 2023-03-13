@@ -1,7 +1,6 @@
 package org.benchmark;
 
 
-import bsh.util.BshCanvas;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.googlecode.aviator.runtime.type.AviatorBoolean;
@@ -38,20 +37,19 @@ public class Main {
     private static Long maxTimeout = 10L * 1000 * 1000 * 1000;
     private static Long maxRound = 1000L;
 
-    private static final List<ScriptRuntime> SCRIPT_RUNTIMES =
-            Arrays.asList(
-                    new ScriptRuntime("javascript", "nashorn", "embedded"),
-                    new ScriptRuntime("javascript", "graal.js", GraalJSEvaluator.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("javascript", "rhino", RhinoException.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("lua", "luaj", Lua.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("aviator", "aviator", AviatorBoolean.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("ruby", "jruby", JRubyLibrary.JRubyConfig.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("kotlin", "kotlin", KotlinVersion.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("scala", "scala", Scala3.class.getPackage().getImplementationVersion()),
-                    new ScriptRuntime("beanshell", "beanshell", StringUtils.substring(BshCanvas.class.getPackage().getImplementationVersion(),0,5)),
-                    new ScriptRuntime("groovy", "groovy", GroovyClass.class.getPackage().getImplementationVersion())
-            );
+    private static final List<ScriptRuntime> SCRIPT_RUNTIMES = Arrays.asList(
+            new ScriptRuntime("javascript", "nashorn", "embedded"),
+            new ScriptRuntime("javascript", "graal.js", GraalJSEvaluator.class.getPackage().getImplementationVersion()),
+            new ScriptRuntime("javascript", "rhino", RhinoException.class.getPackage().getImplementationVersion()),
+            new ScriptRuntime("lua", "luaj", Lua.class.getPackage().getImplementationVersion()),
+            new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion()),
+            new ScriptRuntime("aviator", "aviator", AviatorBoolean.class.getPackage().getImplementationVersion()),
+            new ScriptRuntime("ruby", "jruby", JRubyLibrary.JRubyConfig.class.getPackage().getImplementationVersion()),
+            new ScriptRuntime("kotlin", "kotlin", KotlinVersion.class.getPackage().getImplementationVersion()),
+            new ScriptRuntime("scala", "scala", Scala3.class.getPackage().getImplementationVersion()),
+            new ScriptRuntime("beanshell", "beanshell", "2.0b6"),
+            new ScriptRuntime("groovy", "groovy", GroovyClass.class.getPackage().getImplementationVersion())
+    );
 
     private static String loadMeta() throws FileNotFoundException {
         String scriptDir = System.getProperty("scriptDir");

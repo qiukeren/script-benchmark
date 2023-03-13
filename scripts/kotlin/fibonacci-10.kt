@@ -1,8 +1,8 @@
 fun fibonacci(n: Int): Int {
     if (n <= 1) {
-        n
+        return n
     }
-    fibonacci(count - 1) + fibonacci(count - 2)
+    return fibonacci(n - 1) + fibonacci(n - 2)
 }
 
 fibonacci(10)

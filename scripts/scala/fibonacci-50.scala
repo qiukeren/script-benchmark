@@ -1,6 +1,6 @@
-def fib(n: Long): Long = n match {
+def fibonacci(n: Long): Long = n match {
   case 0 | 1 => n
-  case _ => fib1(n - 1) + fib1(n - 2)
+  case _ => fibonacci(n - 1) + fibonacci(n - 2)
 }
 
-fib(50)
+fibonacci(50)
