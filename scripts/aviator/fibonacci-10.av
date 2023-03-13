@@ -6,4 +6,4 @@ fibonacci = lambda(n) ->
   v
 end;
 
-fib(10)
+fibonacci(10)

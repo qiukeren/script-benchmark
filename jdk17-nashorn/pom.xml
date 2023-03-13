@@ -17,6 +17,7 @@
         </project.reporting.outputEncoding>
         <java.version>1.17</java.version>
     </properties>
+
     <dependencies>
 
         <dependency>
@@ -65,6 +66,13 @@
             <version>5.3.3</version>
         </dependency>
 
+        <!-- https://mvnrepository.com/artifact/org.openjdk.nashorn/nashorn-core -->
+        <dependency>
+            <groupId>org.openjdk.nashorn</groupId>
+            <artifactId>nashorn-core</artifactId>
+            <version>15.4</version>
+        </dependency>
+
         <!-- https://mvnrepository.com/artifact/org.apache.groovy/groovy-jsr223 -->
         <dependency>
             <groupId>org.apache.groovy</groupId>
@@ -95,12 +103,6 @@
             <artifactId>rhino-engine</artifactId>
             <version>1.7.14</version>
         </dependency>
-        <!-- https://mvnrepository.com/artifact/org.openjdk.nashorn/nashorn-core -->
-        <dependency>
-            <groupId>org.openjdk.nashorn</groupId>
-            <artifactId>nashorn-core</artifactId>
-            <version>15.4</version>
-        </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.jruby/jruby -->
         <dependency>
@@ -119,7 +121,7 @@
         <!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib-jdk8 -->
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-stdlib</artifactId>
+            <artifactId>kotlin-script-runtime</artifactId>
             <version>1.8.10</version>
         </dependency>
 
@@ -136,6 +138,13 @@
             <version>1.8.10</version>
         </dependency>
 
+        <!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-compiler-embeddable -->
+        <dependency>
+            <groupId>org.jetbrains.kotlin</groupId>
+            <artifactId>kotlin-scripting-compiler-embeddable</artifactId>
+            <version>1.8.10</version>
+        </dependency>
+
 
         <!-- https://mvnrepository.com/artifact/org.apache-extras.beanshell/bsh -->
         <dependency>
@@ -144,24 +153,63 @@
             <version>2.0b6</version>
         </dependency>
 
+        <!-- https://mvnrepository.com/artifact/org.scala-lang/scala3-compiler -->
+        <dependency>
+            <groupId>org.scala-lang</groupId>
+            <artifactId>scala3-compiler_3</artifactId>
+            <version>3.2.2</version>
+        </dependency>
+
+        <!-- https://mvnrepository.com/artifact/org.scala-lang/scala3-library -->
+        <dependency>
+            <groupId>org.scala-lang</groupId>
+            <artifactId>scala3-library_3</artifactId>
+            <version>3.2.2</version>
+        </dependency>
+
+
     </dependencies>
 
 
     <build>
         <plugins>
             <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-                <version>2.7.5</version>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.4.1</version>
                 <executions>
                     <execution>
                         <goals>
-                            <goal>repackage</goal>
+                            <goal>shade</goal>
                         </goals>
+                        <configuration>
+                            <transformers>
+                                <transformer
+                                        implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <manifestEntries>
+                                        <Main-Class>org.benchmark.Main
+                                        </Main-Class>
+                                        <X-Compile-Source-JDK>
+                                            ${maven.compiler.source}
+                                        </X-Compile-Source-JDK>
+                                        <X-Compile-Target-JDK>
+                                            ${maven.compiler.target}
+                                        </X-Compile-Target-JDK>
+                                    </manifestEntries>
+                                </transformer>
+
+                                <transformer
+                                        implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                                    <resource>
+                                        META-INF/services/javax.script.ScriptEngineFactory
+                                    </resource>
+                                </transformer>
+                            </transformers>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
+
         </plugins>
     </build>
-
 </project>

@@ -118,6 +118,27 @@
         "parameter": "10",
         "script": "fibonacci-10.kt",
         "result": 55
+      },
+      {
+        "name": "fibonacci",
+        "parameter": "40",
+        "script": "fibonacci-40.kt"
+      }
+    ]
+  },
+  {
+    "language": "scala",
+    "scripts": [
+      {
+        "name": "fibonacci",
+        "parameter": "10",
+        "script": "fibonacci-10.scala",
+        "result": 55
+      },
+      {
+        "name": "fibonacci",
+        "parameter": "40",
+        "script": "fibonacci-40.scala"
       }
     ]
   },
