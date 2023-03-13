@@ -1,105 +1,120 @@
-### Generate:2023-03-12 11:40:43
+### Generate:2023-03-13 17:03:37
 
 ### Generate:Oracle Corporation 17.0.2
 
-|  LANGUAGE  |         SCRIPT RUNTIME         |     SCRIPT      | PARAM | AVG MILL SEC |     COUNTER      |
-|------------|--------------------------------|-----------------|-------|--------------|------------------|
-| javascript | nashorn                        | fibonacci       |    10 |        1.811 | 181.11S / 100000 |
-| javascript | nashorn (Singleton)            | fibonacci       |    10 |        0.002 | 0.15S / 100000   |
-| javascript | graal.js                       | fibonacci       |    10 |        0.452 | 45.17S / 100000  |
-| javascript | graal.js (Singleton)           | fibonacci       |    10 |        0.020 | 1.98S / 100000   |
-| javascript | rhino 1.7.14                   | fibonacci       |    10 |        0.970 | 97.03S / 100000  |
-| javascript | rhino 1.7.14(Singleton)        | fibonacci       |    10 |        0.017 | 1.67S / 100000   |
-| javascript | nashorn                        | fibonacci       |    40 |     1129.821 | 500.51S / 443    |
-| javascript | nashorn (Singleton)            | fibonacci       |    40 |     1344.297 | 500.08S / 372    |
-| javascript | graal.js                       | fibonacci       |    40 |    28654.155 | 515.77S / 18     |
-| javascript | graal.js (Singleton)           | fibonacci       |    40 |    28654.009 | 515.77S / 18     |
-| javascript | rhino 1.7.14                   | fibonacci       |    40 |    28637.463 | 515.47S / 18     |
-| javascript | rhino 1.7.14(Singleton)        | fibonacci       |    40 |    28831.167 | 518.96S / 18     |
-| javascript | nashorn                        | basicarray      |       |        1.694 | 169.44S / 100000 |
-| javascript | nashorn (Singleton)            | basicarray      |       |        0.003 | 0.26S / 100000   |
-| javascript | graal.js                       | basicarray      |       |        0.434 | 43.35S / 100000  |
-| javascript | graal.js (Singleton)           | basicarray      |       |        0.008 | 0.79S / 100000   |
-| javascript | rhino 1.7.14                   | basicarray      |       |        1.039 | 103.95S / 100000 |
-| javascript | rhino 1.7.14(Singleton)        | basicarray      |       |        0.004 | 0.41S / 100000   |
-| javascript | nashorn                        | basicoperations |       |        1.210 | 121.02S / 100000 |
-| javascript | nashorn (Singleton)            | basicoperations |       |        0.001 | 0.08S / 100000   |
-| javascript | graal.js                       | basicoperations |       |        0.409 | 40.87S / 100000  |
-| javascript | graal.js (Singleton)           | basicoperations |       |        0.002 | 0.19S / 100000   |
-| javascript | rhino 1.7.14                   | basicoperations |       |        0.985 | 98.54S / 100000  |
-| javascript | rhino 1.7.14(Singleton)        | basicoperations |       |        0.002 | 0.18S / 100000   |
-| python     | jython 2.7.3                   | fibonacci       |    10 |        0.928 | 92.83S / 100000  |
-| python     | jython 2.7.3(Singleton)        | fibonacci       |    10 |        0.014 | 1.43S / 100000   |
-| python     | jython 2.7.3                   | fibonacci       |    40 |    21627.207 | 519.05S / 24     |
-| python     | jython 2.7.3(Singleton)        | fibonacci       |    40 |    21908.553 | 503.90S / 23     |
-| python     | jython 2.7.3                   | basicoperations |       |        0.824 | 82.45S / 100000  |
-| python     | jython 2.7.3(Singleton)        | basicoperations |       |        0.004 | 0.44S / 100000   |
-| lua        | luaj                           | fibonacci       |    10 |        0.101 | 10.09S / 100000  |
-| lua        | luaj (Singleton)               | fibonacci       |    10 |        0.030 | 2.99S / 100000   |
-| lua        | luaj                           | fibonacci       |    40 |    53720.738 | 537.21S / 10     |
-| lua        | luaj (Singleton)               | fibonacci       |    40 |    55036.628 | 550.37S / 10     |
-| aviator    | aviator                        | fibonacci       |    40 |   300161.748 | 600.32S / 2      |
-| aviator    | aviator (Singleton)            | fibonacci       |    40 |   303044.298 | 606.09S / 2      |
-| groovy     | groovy 4.0.9                   | fibonacci       |    10 |        3.489 | 348.93S / 100000 |
-| groovy     | groovy 4.0.9(Singleton)        | fibonacci       |    10 |        0.113 | 11.32S / 100000  |
-| groovy     | groovy 4.0.9                   | fibonacci       |    40 |    17308.943 | 501.96S / 29     |
-| groovy     | groovy 4.0.9(Singleton)        | fibonacci       |    40 |    18364.623 | 514.21S / 28     |
-| ruby       | jruby                          | fibonacci       |    10 |        0.393 | 39.30S / 100000  |
-| ruby       | jruby (Singleton)              | fibonacci       |    10 |        0.310 | 31.00S / 100000  |
-| ruby       | jruby                          | fibonacci       |    40 |        0.346 | 34.56S / 100000  |
-| ruby       | jruby (Singleton)              | fibonacci       |    40 |        0.307 | 30.73S / 100000  |
-| beanshell  | beanshell 2.0b6 2016-02-05     | fibonacci       |    10 |        7.853 | 500.00S / 63669  |
-|            | 05:16:19                       |                 |       |              |                  |
+|  LANGUAGE  |   SCRIPT RUNTIME    |     SCRIPT      | PARAM | AVG MILL SEC |     COUNTER     |
+|------------|---------------------|-----------------|-------|--------------|-----------------|
+| javascript | nashorn             | fibonacci       |    10 |        2.268 | 50.00S / 22048  |
+| javascript | nashorn (Compiled)  | fibonacci       |    10 |        0.003 | 0.29S / 100000  |
+| javascript | graal.js            | fibonacci       |    10 |        0.592 | 50.00S / 84451  |
+| javascript | graal.js (Compiled) | fibonacci       |    10 |        0.019 | 1.90S / 100000  |
+| javascript | rhino               | fibonacci       |    10 |        0.946 | 50.00S / 52830  |
+| javascript | rhino (Compiled)    | fibonacci       |    10 |        0.020 | 1.98S / 100000  |
+| javascript | nashorn             | fibonacci       |    40 |     1079.297 | 50.73S / 47     |
+| javascript | nashorn (Compiled)  | fibonacci       |    40 |     1202.388 | 50.50S / 42     |
+| javascript | graal.js            | fibonacci       |    40 |    28495.374 | 56.99S / 2      |
+| javascript | graal.js (Compiled) | fibonacci       |    40 |    28302.582 | 56.61S / 2      |
+| javascript | rhino               | fibonacci       |    40 |    35878.319 | 71.76S / 2      |
+| javascript | rhino (Compiled)    | fibonacci       |    40 |    35959.519 | 71.92S / 2      |
+| javascript | nashorn             | basicarray      |       |        1.926 | 50.00S / 25961  |
+| javascript | nashorn (Compiled)  | basicarray      |       |        0.002 | 0.21S / 100000  |
+| javascript | graal.js            | basicarray      |       |        0.644 | 50.04S / 77728  |
+| javascript | graal.js (Compiled) | basicarray      |       |        0.008 | 0.76S / 100000  |
+| javascript | rhino               | basicarray      |       |        1.008 | 50.00S / 49593  |
+| javascript | rhino (Compiled)    | basicarray      |       |        0.003 | 0.32S / 100000  |
+| javascript | nashorn             | basicoperations |       |        1.227 | 50.00S / 40765  |
+| javascript | nashorn (Compiled)  | basicoperations |       |        0.001 | 0.08S / 100000  |
+| javascript | graal.js            | basicoperations |       |        0.600 | 50.00S / 83346  |
+| javascript | graal.js (Compiled) | basicoperations |       |        0.002 | 0.16S / 100000  |
+| javascript | rhino               | basicoperations |       |        0.865 | 50.00S / 57782  |
+| javascript | rhino (Compiled)    | basicoperations |       |        0.002 | 0.15S / 100000  |
+| python     | jython              | fibonacci       |    10 |        1.040 | 50.00S / 48086  |
+| python     | jython (Compiled)   | fibonacci       |    10 |        0.015 | 1.49S / 100000  |
+| python     | jython              | fibonacci       |    40 |    21286.836 | 63.86S / 3      |
+| python     | jython (Compiled)   | fibonacci       |    40 |    21623.578 | 64.87S / 3      |
+| python     | jython              | basicoperations |       |        0.763 | 50.00S / 65551  |
+| python     | jython (Compiled)   | basicoperations |       |        0.004 | 0.39S / 100000  |
+| lua        | luaj                | fibonacci       |    10 |        0.093 | 9.32S / 100000  |
+| lua        | luaj (Compiled)     | fibonacci       |    10 |        0.027 | 2.69S / 100000  |
+| lua        | luaj                | fibonacci       |    40 |    50590.179 | 50.59S / 1      |
+| lua        | luaj (Compiled)     | fibonacci       |    40 |    49898.538 | 99.80S / 2      |
+| aviator    | aviator             | fibonacci       |    10 |        1.742 | 50.01S / 28715  |
+| aviator    | aviator (Compiled)  | fibonacci       |    10 |        0.106 | 10.60S / 100000 |
+| aviator    | aviator             | fibonacci       |    40 |   297102.682 | 297.10S / 1     |
+| aviator    | aviator (Compiled)  | fibonacci       |    40 |   289377.082 | 289.38S / 1     |
+| groovy     | groovy              | fibonacci       |    10 |        3.598 | 50.00S / 13895  |
+| groovy     | groovy (Compiled)   | fibonacci       |    10 |        0.100 | 9.97S / 100000  |
+| groovy     | groovy              | fibonacci       |    40 |    20429.794 | 61.29S / 3      |
+| groovy     | groovy (Compiled)   | fibonacci       |    40 |    20422.331 | 61.27S / 3      |
+| ruby       | jruby               | fibonacci       |    10 |        0.651 | 50.00S / 76815  |
+| ruby       | jruby (Compiled)    | fibonacci       |    10 |        0.376 | 37.57S / 100000 |
+| ruby       | jruby               | fibonacci       |    40 |        0.446 | 44.56S / 100000 |
+| ruby       | jruby (Compiled)    | fibonacci       |    40 |        0.388 | 38.75S / 100000 |
+| kotlin     | kotlin              | fibonacci       |    10 |      519.428 | 50.38S / 97     |
+| kotlin     | kotlin (Compiled)   | fibonacci       |    10 |        0.027 | 2.68S / 100000  |
+| kotlin     | kotlin              | fibonacci       |    40 |      885.721 | 50.49S / 57     |
+| kotlin     | kotlin (Compiled)   | fibonacci       |    40 |      530.541 | 50.40S / 95     |
+| scala      | scala               | fibonacci       |    10 |      123.688 | 50.09S / 405    |
+| scala      | scala               | fibonacci       |    40 |      830.231 | 50.64S / 61     |
+| beanshell  | beanshell 2.0b6     | fibonacci       |    10 |        1.033 | 50.00S / 48407  |
 
 
 ### Generate:Oracle Corporation 1.8.0_342
 
-|  LANGUAGE  |       SCRIPT RUNTIME        |     SCRIPT      | PARAM | AVG MILL SEC |     COUNTER      |
-|------------|-----------------------------|-----------------|-------|--------------|------------------|
-| javascript | nashorn embedded            | fibonacci       |    10 |        2.380 | 237.97S / 100000 |
-| javascript | nashorn embedded(Singleton) | fibonacci       |    10 |        0.002 | 0.16S / 100000   |
-| javascript | graal.js                    | fibonacci       |    10 |        0.500 | 50.04S / 100000  |
-| javascript | graal.js (Singleton)        | fibonacci       |    10 |        0.051 | 5.08S / 100000   |
-| javascript | rhino 1.7.14                | fibonacci       |    10 |        1.098 | 109.84S / 100000 |
-| javascript | rhino 1.7.14(Singleton)     | fibonacci       |    10 |        0.021 | 2.06S / 100000   |
-| javascript | nashorn embedded            | fibonacci       |    40 |     1043.237 | 500.75S / 480    |
-| javascript | nashorn embedded(Singleton) | fibonacci       |    40 |     1229.023 | 500.21S / 407    |
-| javascript | graal.js                    | fibonacci       |    40 |    39227.063 | 509.95S / 13     |
-| javascript | graal.js (Singleton)        | fibonacci       |    40 |    38893.798 | 505.62S / 13     |
-| javascript | rhino 1.7.14                | fibonacci       |    40 |    37125.767 | 519.76S / 14     |
-| javascript | rhino 1.7.14(Singleton)     | fibonacci       |    40 |    37143.175 | 520.00S / 14     |
-| javascript | nashorn embedded            | basicarray      |       |        3.039 | 303.86S / 100000 |
-| javascript | nashorn embedded(Singleton) | basicarray      |       |        0.002 | 0.19S / 100000   |
-| javascript | graal.js                    | basicarray      |       |        0.485 | 48.55S / 100000  |
-| javascript | graal.js (Singleton)        | basicarray      |       |        0.007 | 0.69S / 100000   |
-| javascript | rhino 1.7.14                | basicarray      |       |        1.276 | 127.58S / 100000 |
-| javascript | rhino 1.7.14(Singleton)     | basicarray      |       |        0.003 | 0.26S / 100000   |
-| javascript | nashorn embedded            | basicoperations |       |        2.634 | 263.43S / 100000 |
-| javascript | nashorn embedded(Singleton) | basicoperations |       |        0.001 | 0.08S / 100000   |
-| javascript | graal.js                    | basicoperations |       |        0.421 | 42.11S / 100000  |
-| javascript | graal.js (Singleton)        | basicoperations |       |        0.002 | 0.18S / 100000   |
-| javascript | rhino 1.7.14                | basicoperations |       |        1.134 | 113.36S / 100000 |
-| javascript | rhino 1.7.14(Singleton)     | basicoperations |       |        0.002 | 0.17S / 100000   |
-| python     | jython 2.7.3                | fibonacci       |    10 |        1.108 | 110.76S / 100000 |
-| python     | jython 2.7.3(Singleton)     | fibonacci       |    10 |        0.013 | 1.32S / 100000   |
-| python     | jython 2.7.3                | fibonacci       |    40 |    20776.001 | 519.40S / 25     |
-| python     | jython 2.7.3(Singleton)     | fibonacci       |    40 |    20534.367 | 513.36S / 25     |
-| python     | jython 2.7.3                | basicoperations |       |        1.144 | 114.39S / 100000 |
-| python     | jython 2.7.3(Singleton)     | basicoperations |       |        0.003 | 0.29S / 100000   |
-| lua        | luaj                        | fibonacci       |    10 |        0.090 | 9.04S / 100000   |
-| lua        | luaj (Singleton)            | fibonacci       |    10 |        0.035 | 3.54S / 100000   |
-| lua        | luaj                        | fibonacci       |    40 |    64712.992 | 517.70S / 8      |
-| lua        | luaj (Singleton)            | fibonacci       |    40 |    64633.509 | 517.07S / 8      |
-| aviator    | aviator                     | fibonacci       |    40 |   258468.979 | 516.94S / 2      |
-| aviator    | aviator (Singleton)         | fibonacci       |    40 |   258181.835 | 516.36S / 2      |
-| groovy     | groovy 4.0.9                | fibonacci       |    10 |        8.382 | 500.79S / 59746  |
-| groovy     | groovy 4.0.9(Singleton)     | fibonacci       |    10 |        2.170 | 216.99S / 100000 |
-| groovy     | groovy 4.0.9                | fibonacci       |    40 |   886996.710 | 887.00S / 1      |
-| groovy     | groovy 4.0.9(Singleton)     | fibonacci       |    40 |   193437.731 | 580.31S / 3      |
-| ruby       | jruby                       | fibonacci       |    10 |        1.292 | 129.16S / 100000 |
-| ruby       | jruby (Singleton)           | fibonacci       |    10 |        0.913 | 91.32S / 100000  |
-| ruby       | jruby                       | fibonacci       |    40 |        0.889 | 88.88S / 100000  |
-| ruby       | jruby (Singleton)           | fibonacci       |    40 |        0.784 | 78.39S / 100000  |
-| beanshell  | beanshell 2.0b6             | fibonacci       |    10 |       21.401 | 500.01S / 23364  |
+|  LANGUAGE  |  SCRIPT RUNTIME  |     SCRIPT      | PARAM | AVG MILL SEC |     COUNTER     |
+|------------|------------------|-----------------|-------|--------------|-----------------|
+| javascript | nashorn embedded | fibonacci       |    10 |        2.138 | 50.00S / 23389  |
+| javascript | nashorn embedded | fibonacci       |    10 |        0.002 | 0.21S / 100000  |
+| javascript | graal.js         | fibonacci       |    10 |        0.555 | 50.00S / 90079  |
+| javascript | graal.js         | fibonacci       |    10 |        0.021 | 2.14S / 100000  |
+| javascript | rhino            | fibonacci       |    10 |        1.118 | 50.00S / 44713  |
+| javascript | rhino            | fibonacci       |    10 |        0.025 | 2.46S / 100000  |
+| javascript | nashorn embedded | fibonacci       |    40 |      927.877 | 50.11S / 54     |
+| javascript | nashorn embedded | fibonacci       |    40 |     1082.924 | 50.90S / 47     |
+| javascript | graal.js         | fibonacci       |    40 |    32851.876 | 65.70S / 2      |
+| javascript | graal.js         | fibonacci       |    40 |    32962.896 | 65.93S / 2      |
+| javascript | rhino            | fibonacci       |    40 |    44498.900 | 89.00S / 2      |
+| javascript | rhino            | fibonacci       |    40 |    44522.539 | 89.05S / 2      |
+| javascript | nashorn embedded | basicarray      |       |        2.405 | 50.00S / 20788  |
+| javascript | nashorn embedded | basicarray      |       |        0.002 | 0.22S / 100000  |
+| javascript | graal.js         | basicarray      |       |        0.515 | 50.01S / 97188  |
+| javascript | graal.js         | basicarray      |       |        0.006 | 0.62S / 100000  |
+| javascript | rhino            | basicarray      |       |        1.201 | 50.00S / 41624  |
+| javascript | rhino            | basicarray      |       |        0.002 | 0.22S / 100000  |
+| javascript | nashorn embedded | basicoperations |       |        1.956 | 50.10S / 25611  |
+| javascript | nashorn embedded | basicoperations |       |        0.001 | 0.06S / 100000  |
+| javascript | graal.js         | basicoperations |       |        0.489 | 48.90S / 100000 |
+| javascript | graal.js         | basicoperations |       |        0.002 | 0.15S / 100000  |
+| javascript | rhino            | basicoperations |       |        1.005 | 50.00S / 49735  |
+| javascript | rhino            | basicoperations |       |        0.002 | 0.15S / 100000  |
+| python     | jython           | fibonacci       |    10 |        1.315 | 50.00S / 38035  |
+| python     | jython           | fibonacci       |    10 |        0.013 | 1.32S / 100000  |
+| python     | jython           | fibonacci       |    40 |    18678.613 | 56.04S / 3      |
+| python     | jython           | fibonacci       |    40 |    18887.018 | 56.66S / 3      |
+| python     | jython           | basicoperations |       |        1.188 | 50.00S / 42085  |
+| python     | jython           | basicoperations |       |        0.004 | 0.44S / 100000  |
+| lua        | luaj             | fibonacci       |    10 |        0.099 | 9.94S / 100000  |
+| lua        | luaj             | fibonacci       |    10 |        0.033 | 3.29S / 100000  |
+| lua        | luaj             | fibonacci       |    40 |    57259.838 | 57.26S / 1      |
+| lua        | luaj             | fibonacci       |    40 |    56945.458 | 56.95S / 1      |
+| aviator    | aviator          | fibonacci       |    10 |        1.533 | 50.00S / 32613  |
+| aviator    | aviator          | fibonacci       |    10 |        0.572 | 51.08S / 89260  |
+| aviator    | aviator          | fibonacci       |    40 |   395796.873 | 395.80S / 1     |
+| aviator    | aviator          | fibonacci       |    40 |   227724.698 | 227.72S / 1     |
+| groovy     | groovy           | fibonacci       |    10 |        7.946 | 50.70S / 6381   |
+| groovy     | groovy           | fibonacci       |    10 |        1.942 | 50.37S / 25935  |
+| groovy     | groovy           | fibonacci       |    40 |   222373.273 | 222.37S / 1     |
+| groovy     | groovy           | fibonacci       |    40 |    16950.172 | 50.85S / 3      |
+| ruby       | jruby            | fibonacci       |    10 |        0.469 | 46.87S / 100000 |
+| ruby       | jruby            | fibonacci       |    10 |        0.285 | 28.52S / 100000 |
+| ruby       | jruby            | fibonacci       |    40 |        0.305 | 30.53S / 100000 |
+| ruby       | jruby            | fibonacci       |    40 |        0.251 | 25.08S / 100000 |
+| kotlin     | kotlin           | fibonacci       |    10 |      517.453 | 50.19S / 97     |
+| kotlin     | kotlin           | fibonacci       |    10 |        0.052 | 5.22S / 100000  |
+| kotlin     | kotlin           | fibonacci       |    40 |      830.833 | 50.68S / 61     |
+| kotlin     | kotlin           | fibonacci       |    40 |      526.237 | 50.52S / 96     |
+| scala      | scala            | fibonacci       |    10 |       75.801 | 50.03S / 660    |
+| scala      | scala            | fibonacci       |    40 |      793.999 | 50.02S / 63     |
+| beanshell  | beanshell 2.0b6  | fibonacci       |    10 |        1.343 | 50.00S / 37240  |
 
 
