@@ -1,0 +1,17 @@
+#
+# Build stage：统一 JDK19，不再兼容 JDK17
+#
+FROM maven:3.9.0-eclipse-temurin-19 AS build
+COPY jdk19-nashorn /src
+WORKDIR /src
+RUN mvn clean package -Dmaven.test.skip=true
+
+#
+# Runtime stage
+#
+FROM openjdk:19-ea-19-jdk-slim
+COPY scripts /scripts
+ENV MAX_SECOND 1000
+ENV MAX_ROUND 1000000
+COPY --from=build /src/target/jdk19-bench.jar /benchmark.jar
+ENTRYPOINT ["java","-jar","/benchmark.jar"]

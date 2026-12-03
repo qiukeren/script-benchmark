@@ -2,21 +2,12 @@ package org.benchmark;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import com.googlecode.aviator.runtime.type.AviatorBoolean;
-import com.oracle.truffle.js.parser.GraalJSEvaluator;
-import dotty.tools.dotc.semanticdb.Scala3;
-import kotlin.KotlinVersion;
 import org.apache.commons.lang3.StringUtils;
 import org.benchmark.model.Language;
 import org.benchmark.model.Output;
 import org.benchmark.model.ScriptRuntime;
 import org.codehaus.groovy.tools.GroovyClass;
-import org.jruby.ext.jruby.JRubyLibrary;
-import org.luaj.vm2.Lua;
-import org.mozilla.javascript.RhinoException;
 import org.openjdk.nashorn.api.scripting.NashornException;
-import org.python.antlr.PythonTree;
-import org.python.core.Options;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,15 +30,6 @@ public class Main {
 
     private static final List<ScriptRuntime> SCRIPT_RUNTIMES = Arrays.asList(
             new ScriptRuntime("javascript", "nashorn", NashornException.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("javascript", "graal.js", GraalJSEvaluator.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("javascript", "rhino", RhinoException.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("lua", "luaj", Lua.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("python", "jython", PythonTree.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("aviator", "aviator", AviatorBoolean.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("ruby", "jruby", JRubyLibrary.JRubyConfig.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("kotlin", "kotlin", KotlinVersion.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("scala", "scala", Scala3.class.getPackage().getImplementationVersion()),
-            new ScriptRuntime("beanshell", "beanshell", "2.0b6"),
             new ScriptRuntime("groovy", "groovy", GroovyClass.class.getPackage().getImplementationVersion())
     );
 
@@ -92,6 +74,13 @@ public class Main {
 
     public static void main(String[] args) throws FileNotFoundException {
         printEnv();
+        if (!"1".equals(System.getenv("SKIP_ENGINE"))) {
+            try {
+                EngineBench.run();
+            } catch (Throwable t) {
+                log.error("engine bench failed", t);
+            }
+        }
         if (!StringUtils.isEmpty(System.getenv("MAX_SECOND"))) {
             maxTimeout = Long.parseLong(System.getenv("MAX_SECOND")) * 1000 * 1000 * 1000;
         }
@@ -100,7 +89,6 @@ public class Main {
         }
 
         final ScriptEngineManager factory = new ScriptEngineManager();
-        Options.importSite = false;
 
         String meta = loadMeta();
 
@@ -108,6 +96,9 @@ public class Main {
         List<Language> languages = g.fromJson(meta, new TypeToken<List<Language>>() {
         }.getType());
 
+        if ("1".equals(System.getenv("SKIP_MATRIX"))) {
+            return;
+        }
         languages.forEach(language -> {
             language.getScripts().forEach(scriptMeta -> {
                 SCRIPT_RUNTIMES.forEach(scriptRuntime -> {

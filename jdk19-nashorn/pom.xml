@@ -5,18 +5,19 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.benchmark</groupId>
-    <artifactId>jdk8-nashorn</artifactId>
+    <artifactId>jdk19-nashorn</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <maven.compiler.source>8</maven.compiler.source>
-        <maven.compiler.target>8</maven.compiler.target>
+        <maven.compiler.source>19</maven.compiler.source>
+        <maven.compiler.target>19</maven.compiler.target>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8
         </project.reporting.outputEncoding>
-        <java.version>1.8</java.version>
+        <java.version>19</java.version>
     </properties>
+
     <dependencies>
 
         <dependency>
@@ -35,19 +36,7 @@
             <artifactId>logback-classic</artifactId>
             <version>1.2.9</version>
         </dependency>
-
-        <dependency>
-            <groupId>org.python</groupId>
-            <artifactId>jython</artifactId>
-            <version>2.7.3</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.luaj</groupId>
-            <artifactId>luaj-jse</artifactId>
-            <version>3.0.1</version>
-        </dependency>
-        <dependency>
+<dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
             <version>RELEASE</version>
@@ -58,11 +47,11 @@
             <artifactId>commons-lang3</artifactId>
             <version>3.12.0</version>
         </dependency>
-
+<!-- https://mvnrepository.com/artifact/org.openjdk.nashorn/nashorn-core -->
         <dependency>
-            <groupId>com.googlecode.aviator</groupId>
-            <artifactId>aviator</artifactId>
-            <version>5.3.3</version>
+            <groupId>org.openjdk.nashorn</groupId>
+            <artifactId>nashorn-core</artifactId>
+            <version>15.7</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/org.apache.groovy/groovy-jsr223 -->
@@ -71,99 +60,54 @@
             <artifactId>groovy-jsr223</artifactId>
             <version>4.0.9</version>
         </dependency>
-
+<!-- https://mvnrepository.com/artifact/org.mozilla/rhino -->
+<!-- https://mvnrepository.com/artifact/org.mozilla/rhino-engine -->
+<!-- https://mvnrepository.com/artifact/org.jruby/jruby -->
+<!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-scripting-jsr223 -->
+<!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib-jdk8 -->
+<!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-compiler -->
+<!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-script-util -->
+<!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-compiler-embeddable -->
+<!-- https://mvnrepository.com/artifact/org.apache-extras.beanshell/bsh -->
+<!-- https://mvnrepository.com/artifact/org.scala-lang/scala3-compiler -->
+<!-- https://mvnrepository.com/artifact/org.scala-lang/scala3-library -->
+<!-- 引擎评估：SpEL / Liquor / Java 源码引擎 / JShell -->
         <dependency>
-            <groupId>org.graalvm.js</groupId>
-            <artifactId>js</artifactId>
-            <version>22.0.0</version>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-expression</artifactId>
+            <version>6.2.6</version>
         </dependency>
         <dependency>
-            <groupId>org.graalvm.js</groupId>
-            <artifactId>js-scriptengine</artifactId>
-            <version>22.0.0</version>
+            <groupId>org.noear</groupId>
+            <artifactId>liquor</artifactId>
+            <version>1.6.8</version>
         </dependency>
-
-        <!-- https://mvnrepository.com/artifact/org.mozilla/rhino -->
         <dependency>
-            <groupId>org.mozilla</groupId>
-            <artifactId>rhino</artifactId>
-            <version>1.7.14</version>
+            <groupId>org.noear</groupId>
+            <artifactId>liquor-eval</artifactId>
+            <version>1.6.8</version>
         </dependency>
-        <!-- https://mvnrepository.com/artifact/org.mozilla/rhino-engine -->
         <dependency>
-            <groupId>org.mozilla</groupId>
-            <artifactId>rhino-engine</artifactId>
-            <version>1.7.14</version>
+            <groupId>ch.obermuhlner</groupId>
+            <artifactId>java-scriptengine</artifactId>
+            <version>1.0.1</version>
         </dependency>
-
-        <!-- https://mvnrepository.com/artifact/org.jruby/jruby -->
         <dependency>
-            <groupId>org.jruby</groupId>
-            <artifactId>jruby</artifactId>
-            <version>9.4.1.0</version>
+            <groupId>ch.obermuhlner</groupId>
+            <artifactId>jshell-scriptengine</artifactId>
+            <version>1.1.0</version>
         </dependency>
-
-        <!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-scripting-jsr223 -->
         <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-scripting-jsr223</artifactId>
-            <version>1.8.10</version>
+            <groupId>de.sormuras</groupId>
+            <artifactId>java-compiler-script-engine</artifactId>
+            <version>0.2.1</version>
         </dependency>
-
-        <!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-stdlib-jdk8 -->
-        <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-script-runtime</artifactId>
-            <version>1.8.10</version>
-        </dependency>
-
-        <!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-compiler -->
-        <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-compiler</artifactId>
-            <version>1.8.10</version>
-        </dependency>
-        <!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-script-util -->
-        <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-script-util</artifactId>
-            <version>1.8.10</version>
-        </dependency>
-
-        <!-- https://mvnrepository.com/artifact/org.jetbrains.kotlin/kotlin-compiler-embeddable -->
-        <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-scripting-compiler-embeddable</artifactId>
-            <version>1.8.10</version>
-        </dependency>
-
-
-        <!-- https://mvnrepository.com/artifact/org.apache-extras.beanshell/bsh -->
-        <dependency>
-            <groupId>org.apache-extras.beanshell</groupId>
-            <artifactId>bsh</artifactId>
-            <version>2.0b6</version>
-        </dependency>
-
-        <!-- https://mvnrepository.com/artifact/org.scala-lang/scala3-compiler -->
-        <dependency>
-            <groupId>org.scala-lang</groupId>
-            <artifactId>scala3-compiler_3</artifactId>
-            <version>3.2.2</version>
-        </dependency>
-
-        <!-- https://mvnrepository.com/artifact/org.scala-lang/scala3-library -->
-        <dependency>
-            <groupId>org.scala-lang</groupId>
-            <artifactId>scala3-library_3</artifactId>
-            <version>3.2.2</version>
-        </dependency>
-
 
     </dependencies>
 
 
     <build>
+        <finalName>jdk19-bench</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -204,6 +148,4 @@
 
         </plugins>
     </build>
-
-
 </project>

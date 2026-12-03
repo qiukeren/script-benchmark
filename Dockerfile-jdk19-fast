@@ -1,0 +1,4 @@
+FROM maven:3.9.0-eclipse-temurin-19
+COPY jdk19-nashorn/target/jdk19-bench.jar /benchmark.jar
+COPY scripts /scripts
+ENTRYPOINT ["java","-jar","/benchmark.jar"]
