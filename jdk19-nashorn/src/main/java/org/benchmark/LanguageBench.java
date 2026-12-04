@@ -3,6 +3,9 @@ package org.benchmark;
 import jdk.jshell.JShell;
 import jdk.jshell.SnippetEvent;
 import org.noear.liquor.DynamicCompiler;
+import de.odysseus.el.ExpressionFactoryImpl;
+import de.odysseus.el.util.SimpleContext;
+import ognl.Ognl;
 import org.apache.commons.jexl3.JexlBuilder;
 import org.apache.commons.jexl3.JexlEngine;
 import org.apache.commons.jexl3.JexlExpression;
@@ -19,6 +22,10 @@ import org.springframework.expression.spel.standard.SpelExpressionParser;
 import org.springframework.expression.spel.support.StandardEvaluationContext;
 
 import com.googlecode.aviator.AviatorEvaluator;
+import com.ql.util.express.DefaultContext;
+import com.ql.util.express.ExpressRunner;
+import com.ql.util.express.InstructionSet;
+import org.mvel2.MVEL;
 import groovy.lang.Binding;
 import groovy.lang.GroovyShell;
 import groovy.lang.Script;
@@ -182,8 +189,17 @@ public final class LanguageBench {
             SpelAdapter::new,
             AviatorAdapter::new,
             JexlAdapter::new,
+            OgnlAdapter::new,
+            MvelAdapter::new,
+            QlExpressAdapter::new,
+            JuelAdapter::new,
             JShellAdapter::new
         );
+
+        java.util.Set<String> only = java.util.Arrays.stream(
+                System.getenv().getOrDefault("LANG_ENGINES", "").toLowerCase(Locale.ROOT)
+                    .split(","))
+            .map(String::trim).filter(s -> !s.isEmpty()).collect(java.util.stream.Collectors.toSet());
 
         Map<String, double[]> cpuByEngine = new LinkedHashMap<>();
         Map<String, double[]> wallByEngine = new LinkedHashMap<>();
@@ -192,6 +208,11 @@ public final class LanguageBench {
         for (Supplier<Adapter> factory : factories) {
             Adapter adapter = factory.get();
             String name = adapter.name();
+            if (!only.isEmpty() && only.stream().noneMatch(
+                token -> name.toLowerCase(Locale.ROOT).contains(token))) {
+                adapter.close();
+                continue;
+            }
             try {
                 Input input = new Input();
                 long prepareStart = System.nanoTime();
@@ -567,7 +588,7 @@ public final class LanguageBench {
 
         @Override
         public String name() {
-            return "SpEL 5.3.27";
+            return "SpEL 6.2.6";
         }
 
         @Override
@@ -690,6 +711,142 @@ public final class LanguageBench {
         @Override
         public Object eval(int workload) {
             return expressions[workload].evaluate(context);
+        }
+    }
+
+    // ---------------------------------------------------------------- OGNL
+
+    private static final class OgnlAdapter implements Adapter {
+        private Object[] expressions;
+        private Input input;
+
+        @Override
+        public String name() {
+            return "OGNL 3.4.3";
+        }
+
+        @Override
+        public boolean supports(int workload) {
+            return workload != FIB_WORKLOAD;
+        }
+
+        @Override
+        public void prepare(Input input) throws Exception {
+            this.input = input;
+            expressions = new Object[]{
+                Ognl.parseExpression("a * (a + b) + 3 > 10"),
+                Ognl.parseExpression("name.contains('eqp')"),
+                Ognl.parseExpression("prev != 5.0 && cur == 5.0"),
+            };
+        }
+
+        @Override
+        public Object eval(int workload) throws Exception {
+            return Ognl.getValue(expressions[workload], input);
+        }
+    }
+
+    // ---------------------------------------------------------------- MVEL
+
+    private static final class MvelAdapter implements Adapter {
+        private java.io.Serializable[] expressions;
+        private Input input;
+
+        @Override
+        public String name() {
+            return "MVEL 2.5.2";
+        }
+
+        @Override
+        public boolean supports(int workload) {
+            return workload != FIB_WORKLOAD;
+        }
+
+        @Override
+        public void prepare(Input input) {
+            this.input = input;
+            expressions = new java.io.Serializable[]{
+                MVEL.compileExpression("a * (a + b) + 3 > 10"),
+                MVEL.compileExpression("name.contains('eqp')"),
+                MVEL.compileExpression("prev != 5.0 && cur == 5.0"),
+            };
+        }
+
+        @Override
+        public Object eval(int workload) {
+            return MVEL.executeExpression(expressions[workload], input);
+        }
+    }
+
+    // ---------------------------------------------------------------- QLExpress
+
+    private static final class QlExpressAdapter implements Adapter {
+        private ExpressRunner runner;
+        private InstructionSet[] expressions;
+        private DefaultContext<String, Object> context;
+
+        @Override
+        public String name() {
+            return "QLExpress 3.3.4";
+        }
+
+        @Override
+        public boolean supports(int workload) {
+            return workload != FIB_WORKLOAD;
+        }
+
+        @Override
+        public void prepare(Input input) throws Exception {
+            runner = new ExpressRunner();
+            context = new DefaultContext<>();
+            context.put("input", input);
+            expressions = new InstructionSet[]{
+                runner.parseInstructionSet("input.a * (input.a + input.b) + 3 > 10"),
+                runner.parseInstructionSet("input.name.contains('eqp')"),
+                runner.parseInstructionSet("input.prev != 5.0 && input.cur == 5.0"),
+            };
+        }
+
+        @Override
+        public Object eval(int workload) throws Exception {
+            return runner.execute(expressions[workload], context, null, true, false);
+        }
+    }
+
+    // ---------------------------------------------------------------- JUEL
+
+    private static final class JuelAdapter implements Adapter {
+        private javax.el.ValueExpression[] expressions;
+        private SimpleContext context;
+
+        @Override
+        public String name() {
+            return "JUEL 2.2.7";
+        }
+
+        @Override
+        public boolean supports(int workload) {
+            return workload != FIB_WORKLOAD;
+        }
+
+        @Override
+        public void prepare(Input input) {
+            javax.el.ExpressionFactory factory = new ExpressionFactoryImpl();
+            context = new SimpleContext();
+            context.setVariable("input", factory.createValueExpression(input, Input.class));
+            expressions = new javax.el.ValueExpression[]{
+                factory.createValueExpression(context,
+                    "${input.a * (input.a + input.b) + 3 > 10}", Boolean.class),
+                factory.createValueExpression(context,
+                    "${input.name.contains('eqp')}", Boolean.class),
+                factory.createValueExpression(context,
+                    "${input.prev != 5.0 && input.cur == 5.0}", Boolean.class),
+            };
+        }
+
+        @Override
+        public Object eval(int workload) {
+            return expressions[workload].getValue(context);
         }
     }
 

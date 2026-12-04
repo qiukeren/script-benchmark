@@ -6,6 +6,7 @@
 > JDK：Eclipse Adoptium 19.0.2
 > 工程：`jdk19-nashorn`，旧 benchmark 与引擎评估合并为同一个 jar
 > 扩展：多语言 / fib / Java / JShell 基准见 [LANGUAGE-EVALUATION.md](./LANGUAGE-EVALUATION.md)
+> 表达式引擎横向比较（SpEL / OGNL / MVEL / Aviator / QLExpress / JEXL / JUEL）见 [EXPRESSION-EVALUATION.md](./EXPRESSION-EVALUATION.md)
 
 ## 1. 验证口径
 
@@ -93,7 +94,8 @@ README 的 `0.004ms` 是 **100,000 轮**的平均值，主机是 Oracle 17 / 服
 
 1. **报警条件 / 判异表达式**：用 **SpEL**。
    - 只读上下文、无 `T()`、无构造器、无方法调用、无循环
-   - 100k 轮单次 **8.3µs**（Celeron），和 Groovy/Java 引擎同一量级，但更安全
+   - 100k 轮单次 **8.3µs**（Celeron，表达式微基准），和 Groovy/Java 引擎同一量级，但更安全
+   - 与 OGNL/MVEL/Aviator/QLExpress/JEXL/JUEL 的横向比较见 [EXPRESSION-EVALUATION.md](./EXPRESSION-EVALUATION.md)
    - 不需要用户写类或函数
 
 2. **确实需要用户写 class**（100k 轮单次）：

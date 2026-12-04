@@ -7,6 +7,7 @@
 > 入口：`org.benchmark.LanguageBench`，`Main` 默认在 EngineBench 之后执行
 >
 > 与 [ENGINE-EVALUATION.md](./ENGINE-EVALUATION.md) 的区别：那边测 class/function 入口和 JSR-223 的 JShell ScriptEngine；这里统一用表达式 + fib 场景，JShell 直接使用 JDK `jdk.jshell` API。
+> SpEL/OGNL/MVEL/Aviator/QLExpress/JEXL/JUEL 的专项横向比较见 [EXPRESSION-EVALUATION.md](./EXPRESSION-EVALUATION.md)。
 
 ---
 
@@ -25,7 +26,7 @@
 | LuaJ | Lua | 3.0.1 |
 | Aviator | 表达式引擎 | 5.4.3 |
 | JEXL | 表达式引擎 | 3.4.0 |
-| SpEL | 表达式引擎 | 5.3.27 |
+| SpEL | 表达式引擎 | 6.2.6 |
 
 ---
 
@@ -63,7 +64,7 @@
 | LuaJ 3.0.1 (Lua) | 0.147 | 0.147 | 0.071 | **797.391** | **0.128** |
 | GraalJS 22.0 (JS) | 0.242 | 0.211 | 0.196 | **1082.382** | **0.217** |
 | JEXL 3.4.0 | 0.488 | 0.329 | 0.288 | — | **0.369** |
-| SpEL 5.3.27 | 0.464 | 0.547 | 0.331 | — | **0.456** |
+| SpEL 6.2.6 | 0.464 | 0.547 | 0.331 | — | **0.456** |
 | JShell (JDK 19) | 8529.000 | 8700.350 | 8783.300 | **10852.200** | **8758.633** |
 
 Aviator / JEXL / SpEL 没有等价的用户自定义递归函数，fib 记为 `—`。
@@ -75,7 +76,7 @@ Aviator / JEXL / SpEL 没有等价的用户自定义递归函数，fib 记为 `�
 | Java 直写 (baseline) | 0.0 |
 | Aviator 5.4.3 | 2.5 |
 | LuaJ 3.0.1 | 5.8 |
-| SpEL 5.3.27 | 9.6 |
+| SpEL 6.2.6 | 9.6 |
 | Rhino 1.7.14 | 47.4 |
 | JEXL 3.4.0 | 63.2 |
 | Liquor DynamicCompiler | **106.6** |
