@@ -5,6 +5,7 @@
 > 镜像：构建 `maven:3.9.0-eclipse-temurin-19`，运行 `openjdk:19-ea-19-jdk-slim`
 > JDK：Eclipse Adoptium 19.0.2
 > 工程：`jdk19-nashorn`，旧 benchmark 与引擎评估合并为同一个 jar
+> 扩展：多语言 / fib / Java / JShell 基准见 [LANGUAGE-EVALUATION.md](./LANGUAGE-EVALUATION.md)
 
 ## 1. 验证口径
 
@@ -42,7 +43,7 @@
 | Groovy | class（预编译） | 682.2 | 535.0 | 3855 | `GroovyClassLoader` + 反射调用 |
 | Groovy | function | 599.5 | 748.9 | 159 | `GroovyShell.parse` + `invokeMethod` |
 | SpEL | expression | 65.9 | — | 65.7 | 报警条件表达式 |
-| Nashorn | compiled script | 333 | 4,490,061 (fib40) | — | 旧矩阵；fib10 未编译 90,366µs |
+| Nashorn | compiled script | 333（500 轮冷平均） | 4,490,061 (fib40) | — | 旧矩阵；100k 轮热平均见 3.1；未编译 fib10 90,366µs |
 | Groovy JSR-223 | compiled script | 3,391 | — | — | 旧矩阵；比 GroovyClassLoader 慢 5 倍 |
 | JShell | class | 2,028,569 | 3,422,674 | 238 / 4 | ≈2.0s / 3.4s 每次 |
 | JShell | function | 5,573,314 | — | 14 | ≈5.6s 每次 |
@@ -54,6 +55,26 @@
 - JShell 的数字来自 JSR-223 的 `CompiledScript.eval`：每次 eval 会重放整个片段并重新编译，导致秒级耗时；这不是 JShell 本身执行 fib 的耗时，而是该 script engine 的调用模型问题。
 - SpEL 的 65.9µs 是 Celeron 上的表达式求值；开发机（M 系列）约 6~8µs。
 - fib(20) 只有 20 轮（JShell 3 轮），JIT/GC 波动较大；Groovy 的 fib(20) 数值仅作量级参考，不要用于精确排名。
+
+### 3.1 为什么 README 里的 Nashorn 看起来快很多
+
+README 的 `0.004ms` 是 **100,000 轮**的平均值，且主机是 Oracle 17 / 服务器级 CPU；本轮为了控制 Celeron 上的总时长，旧矩阵只跑 500 轮（`MAX_ROUND=500`），样本主要落在 Nashorn 的**解释执行/冷启动**阶段。
+
+同一份 `scripts/javascript/fibonacci-10.js`、同一台 192.168.2.31、同一 JDK19，单独复测：
+
+| 轮数 | 平均 |
+|---|---:|
+| 500 | 187.6 µs |
+| 5,000 | 60.2 µs |
+| 100,000 | 10.7 µs |
+
+结论：
+
+1. **JIT 预热是主因**：Nashorn 编译后的脚本仍需被 JIT 优化，轮数越多平均越低；500 轮平均值不能和 README 的 100k 直接比较。
+2. **CPU 差异是次因**：同样是 100k 热平均，Celeron J3160 为 10.7µs，README 主机为约 4µs，差距约 2.7 倍，符合两颗 CPU 的单线程差距。
+3. **fib(40) 没有编译收益**：单次调用本身极大，JIT 摊不薄，README 中 fib40 的 Compiled 反而略慢（1288ms vs 1104ms），也印证了这一点。
+
+所以 README 的 Nashorn 数字没有错，是**测量口径不同**；后续如果要做跨版本对比，Nashorn 必须统一用 100k 轮或先做固定轮数预热。
 
 ## 4. 建议
 
