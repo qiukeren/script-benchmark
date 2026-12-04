@@ -7,6 +7,7 @@
 > 工程：`jdk19-nashorn`，旧 benchmark、引擎评估、表达式引擎合并为同一个 jar
 > 扩展：多语言 / fib / Java / JShell 基准见 [LANGUAGE-EVALUATION.md](./LANGUAGE-EVALUATION.md)
 > 表达式引擎详细报告：SpEL / OGNL / MVEL / Aviator / QLExpress / JEXL / JUEL 见 [EXPRESSION-EVALUATION.md](./EXPRESSION-EVALUATION.md)
+> **最终候选四选一（VID Map）**：MVEL 1.165µs、Aviator 1.559µs、QLExpress 2.581µs、SpEL 5.202µs，见 4.2
 
 ## 1. 验证口径
 
@@ -139,7 +140,33 @@ README 的 `0.004ms` 是 **100,000 轮**的平均值，主机是 Oracle 17 / 服
 3. 纯求值下，MVEL 约快 **11 倍**、Aviator 约快 **3.2 倍**、OGNL 约快 **2.5 倍**；JEXL 与 SpEL 接近；JUEL/QLExpress 更慢。
 4. 按生产形态，Aviator 约快 **4.8~6.5 倍**，JEXL 约快 **1.7~2.2 倍**。
 
-### 4.2 安全边界与选型含义
+### 4.2 四选一：VID 变量表口径（最终候选）
+
+上面的表使用 bean 属性。报警条件的真实形态是 **VID → 值 的 Map**，因此对最终候选
+**SpEL / Aviator / QLExpress / MVEL** 单独测一组：
+
+- 变量：`Map<String,Object> vars`，键 `a/b/prev/cur`，每轮修改值
+- SpEL：`SimpleEvaluationContext` + `MapIndexAccessor`（生产配置），`#vars['a'] * ...`
+- Aviator / QLExpress：`vars.a * (vars.a + vars.b) + 3 > 10`
+- MVEL：`a * (a + b) + 3 > 10`，Map 作为 root
+- 每个引擎独立 JVM，10 次运行，每次 5 轮中位数，再取 10 次中位数；预热 10k / 测量 100k
+- 上下文/表达式只创建一次，Map 原地修改；每次 trace 构建变量表的成本不计入，四个引擎相同
+
+| 引擎 | 算术表达式 (µs/op) | 条件组合 (µs/op) | 两场景均值 | 相对 MVEL |
+|---|---:|---:|---:|---:|
+| **MVEL 2.5.2** | 1.165 | **1.166** | **1.165** | 1.0x |
+| **Aviator 5.4.3** | **0.980** | 2.139 | 1.559 | 1.34x |
+| **QLExpress 3.3.4** | 3.013 | 2.149 | 2.581 | 2.22x |
+| **SpEL 6.2.6（生产形态）** | 6.159 | 4.245 | 5.202 | 4.47x |
+
+关键变化：
+
+1. **MVEL 的优势被 Map 访问抹平**：bean 属性口径 MVEL 0.315µs、Aviator 1.098µs（3.5x）；VID Map 口径 MVEL 1.165µs、Aviator 1.559µs（**1.34x**）。
+2. **QLExpress 反超 SpEL**：bean 属性口径 QLExpress 4.531µs、SpEL 3.475µs；VID Map 口径 QLExpress 2.581µs、SpEL 5.202µs。QLExpress 的 Map 访问更便宜，SpEL 的 `MapIndexAccessor` + `SimpleEvaluationContext` 成本更高。
+3. **Aviator 算术场景最快**（0.980µs），但条件场景波动较大（0.855~3.35µs，中位数 2.139µs）；MVEL 两个场景都稳定在 1.16µs 左右。
+4. **SpEL 在真实 VID Map 下最慢**（5.202µs），但仍低于 10µs；如果规则数/调用频率不高，性能可以接受。
+
+### 4.3 安全边界与选型含义
 
 | 引擎 | 默认安全边界 | 适合场景 |
 |---|---|---|
@@ -188,8 +215,10 @@ README 的 `0.004ms` 是 **100,000 轮**的平均值，主机是 Oracle 17 / 服
 
 **默认继续用 SpEL**，但只走 `SimpleEvaluationContext` + AST 白名单，不暴露 `StandardEvaluationContext`。
 
-- 生产形态 **5.3~7.1µs/次**（Celeron J3160），对每条 trace 的少量规则可以接受
-- 已有 `SpelAlarmExpressionEvaluator`、解析缓存、校验接口，切换引擎的收益不足以抵消改造和安全评审成本
+- SpEL 的 VID Map 生产形态 **5.202µs**；包含每次新建上下文 + 绑定变量时 **5.3~7.1µs**（Celeron J3160），对每条 trace 的少量规则可以接受
+- 四选一：MVEL **1.165µs**、Aviator **1.559µs**、QLExpress **2.581µs**、SpEL **5.202µs**
+- **如果报警条件对用户开放配置**：SpEL 或 QLExpress（沙箱）；Aviator 需要严格白名单；**MVEL 不建议**，默认能执行任意 Java 方法/构造器
+- **如果表达式只由可信工程师编写**：Aviator 是更好的平衡（速度接近 MVEL、风险更低）；MVEL 仅在有隔离和审计时考虑
 - 能用结构化条件就不用表达式；SpEL 只用于结构化条件表达不了的复杂逻辑
 
 ### 5.3 选型矩阵
@@ -201,8 +230,10 @@ README 的 `0.004ms` 是 **100,000 轮**的平均值，主机是 Oracle 17 / 服
 | 简单 JSR-223 API | **java-scriptengine** | 11.6µs，`Compilable` |
 | 方法体 / 局部类即可 | **sormuras** | 2.2µs，但停更 |
 | JS 生态 | **Nashorn** | 18µs |
-| 报警条件 / 判异表达式 | **SpEL** | 5.3~7.1µs 生产形态，安全可审计 |
-| 复杂业务规则 | **QLExpress**（谨慎） | 能力强，但 4.5µs 均值、体量大 |
+| 报警条件 / 用户可配置 | **SpEL** | 5.2~7.1µs，安全可审计 |
+| 报警条件 / 性能优先 + 可信作者 | **Aviator** | 1.56µs，需白名单 |
+| 报警条件 / 沙箱 + 复杂规则 | **QLExpress** | 2.58µs，沙箱模式/风险方法开关 |
+| 报警条件 / 仅可信内部 | **MVEL**（谨慎） | 1.17µs，最快但无沙箱 |
 | 高频热路径 | 不要用 **JShell** | 单次 2~5.6 秒 |
 
 ## 6. 合并结论

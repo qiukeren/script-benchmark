@@ -6,6 +6,7 @@
 > 工程：`jdk19-nashorn`，与 class/function 评估共用同一个 jar
 > 入口：`org.benchmark.LanguageBench`（`LANG_ENGINES` 过滤）
 > 关联：[ENGINE-EVALUATION.md](./ENGINE-EVALUATION.md)（class/function 入口）、[LANGUAGE-EVALUATION.md](./LANGUAGE-EVALUATION.md)（多语言）
+> **最终候选四选一（VID Map）**：MVEL 1.165µs、Aviator 1.559µs、QLExpress 2.581µs、SpEL 5.202µs，见第 3 节
 
 ## 1. 口径
 
@@ -57,7 +58,7 @@
 说明：
 
 - 首次编译时间包含类加载和引擎初始化，在已启动的 Spring Boot 进程中大部分类已加载，**不应把这个数字当成每次请求的成本**。
-- MVEL 的字符串场景只有 0.210µs，是编译后直接内联 `String.contains` 的结果；数字真实，但 MVEL 的能力和风险也最高（见第 4 节）。
+- MVEL 的字符串场景只有 0.210µs，是编译后直接内联 `String.contains` 的结果；数字真实，但 MVEL 的能力和风险也最高（见第 5 节）。
 - SpEL 的字符串场景使用 `StandardEvaluationContext` 的方法调用，4.233µs 中包含反射方法解析成本。**生产环境不允许方法调用**，该场景只用于横向能力对比，不代表生产条件。
 - 单独跑某个引擎时，数字明显低于“所有引擎在同一个 JVM 里连续跑”的结果（后者常见 1.3~1.5 倍波动）。这是 JIT 编译队列、GC 和主机负载共同造成的，横向排名以独立运行为准。
 
@@ -78,14 +79,56 @@
 2. 生产形态比纯 bean 属性求值慢约 **2 倍**，主要来自 **Map 索引访问 + 每次绑定变量**。
 3. 即使按生产形态，单次也在 **5.3~7.1µs**（Celeron J3160），仍低于 10µs；对每条 trace 的少量条件判断可以接受。
 
-## 3. 分场景解读
+## 3. 最终候选四选一：VID 变量表口径
+
+上面的表使用 bean 属性（`input.a`）。报警条件的真实形态是 **VID → 值 的 Map**，不同引擎的 Map 访问成本差异很大，因此单独测一组：
+
+- 变量：`Map<String,Object> vars`，键 `a/b/prev/cur`，每轮修改值
+- SpEL：`SimpleEvaluationContext` + `MapIndexAccessor`（与生产 `SpelAlarmExpressionEvaluator` 一致），表达式 `#vars['a'] * ...`
+- Aviator：`vars.a * (vars.a + vars.b) + 3 > 10`
+- QLExpress：`vars.a * ...`
+- MVEL：`a * (a + b) + 3 > 10`，Map 作为 root
+- 每个引擎独立 JVM，10 次运行，每次 5 轮中位数，再取 10 次中位数；预热 10k / 测量 100k
+- 上下文/表达式只创建一次，Map 原地修改；**每次 trace 构建变量表的成本不计入**，四个引擎相同
+
+| 引擎 | 算术表达式 (µs/op) | 条件组合 (µs/op) | 两场景均值 | 相对 MVEL |
+|---|---:|---:|---:|---:|
+| **MVEL 2.5.2** | 1.165 | **1.166** | **1.165** | 1.0x |
+| **Aviator 5.4.3** | **0.980** | 2.139 | 1.559 | 1.34x |
+| **QLExpress 3.3.4** | 3.013 | 2.149 | 2.581 | 2.22x |
+| **SpEL 6.2.6（生产形态）** | 6.159 | 4.245 | 5.202 | 4.47x |
+
+说明：
+
+- Aviator 的条件场景波动较大（0.855~3.35µs），算术场景很稳（0.96~1.06µs）；表中取 10 次中位数。
+- MVEL 两个场景都稳定在 1.16µs 左右。
+- SpEL 数字已经是生产形态（`SimpleEvaluationContext` + 索引访问），不是上面的 `StandardEvaluationContext` 纯求值。
+
+### 3.1 关键变化
+
+- **MVEL 的优势被 Map 访问抹平**：bean 属性口径下 MVEL 0.315µs、Aviator 1.098µs（3.5x）；VID Map 口径下 MVEL 1.165µs、Aviator 1.559µs（**1.34x**）。
+- **QLExpress 反超 SpEL**：bean 属性口径 QLExpress 4.531µs、SpEL 3.475µs；VID Map 口径 QLExpress 2.581µs、SpEL 5.202µs。QLExpress 的 Map 访问更便宜，SpEL 的 `MapIndexAccessor` + `SimpleEvaluationContext` 成本更高。
+- **Aviator 是算术场景最快**（0.980µs），但条件场景比 MVEL 慢（2.139 vs 1.166µs）；综合均值 1.559µs。
+- **SpEL 在真实 VID Map 下最慢**（5.202µs），但仍低于 10µs；如果规则数/调用频率不高，性能可以接受。
+
+### 3.2 四选一结论
+
+| 维度 | MVEL | Aviator | QLExpress | SpEL |
+|---|---|---|---|---|
+| VID Map 均值 | **1.165µs** | 1.559µs | 2.581µs | 5.202µs |
+| 安全性 | ❌ 默认无沙箱，可执行任意 Java | ⚠️ 需白名单 | ✅ 沙箱模式/风险方法开关 | ✅ `SimpleEvaluationContext` + AST 白名单 |
+| 能力 | 表达式 + 方法/构造器 | 表达式 + 函数 | 表达式 + 流程控制 | 表达式（无循环/无方法） |
+| 依赖/集成 | 新依赖 | 新依赖 | 新依赖、体量大 | Spring 自带，已有实现 |
+| 适用 | 仅可信内部配置 | 性能优先 + 白名单 | 需要沙箱 + 复杂规则 | **用户可配置报警条件默认** |
+
+## 4. 分场景解读
 
 1. **算术表达式**：MVEL 0.47µs 明显领先；Aviator、OGNL 约 1.3~1.4µs；JUEL 1.60µs；SpEL 3.60µs；JEXL 4.45µs；QLExpress 5.40µs。
 2. **字符串包含**：MVEL 0.21µs 是 JIT 内联后的结果；Aviator 0.63µs；OGNL/JEXL 1.7~2.1µs；QLExpress 3.98µs；SpEL 4.23µs；JUEL 8.93µs，反射方法调用是主因。
 3. **条件组合**：MVEL 0.26µs；OGNL/JUEL 约 1.0µs；Aviator 1.33µs；SpEL 2.59µs；JEXL 2.98µs；QLExpress 4.22µs。
 4. **稳定性**：MVEL 始终第一；Aviator/OGNL 稳定在第二梯队；JEXL/SpEL/JUEL 互有胜负（JUEL 的字符串场景明显拖后腿）；QLExpress 最慢。差异不是某一组表达式的偶然结果。
 
-## 4. 能力与安全边界
+## 5. 能力与安全边界
 
 性能不是唯一维度。报警条件是**用户可配置**的，必须优先考虑表达式能否被安全地限制。
 
@@ -105,26 +148,32 @@
 - **SpEL 的优势是“可收紧”**：`SimpleEvaluationContext` 去掉方法/类型/构造器/Bean，现有实现还做了长度限制、禁用 `T(`/`new `/`@`、AST 节点禁用和变量白名单。
 - **Aviator/JEXL 是性能上的备选**，但需要自己补白名单和审计；QLExpress 更适合复杂规则，不是简单条件的首选。
 
-## 5. 对 FDC 报警选型的建议
+## 6. 对 FDC 报警选型的建议
 
-1. **默认继续用 SpEL**，但只走 `SimpleEvaluationContext` + AST 白名单，不暴露 `StandardEvaluationContext`。
-   - 生产形态 **5.3~7.1µs/次**（Celeron J3160），对每条 trace 的少量规则可以接受。
-   - 已有 `SpelAlarmExpressionEvaluator`、解析缓存、校验接口，切换引擎的收益不足以抵消改造和安全评审成本。
+### 6.1 四选一结论
 
-2. **能用结构化条件就不用表达式**。
-   - 阈值、区间、AND/OR 组合、X-of-Y 窗口由 `AlarmConditionEvaluator` 直接判断，无 parse、无反射、无沙箱问题。
-   - SpEL 只用于结构化条件表达不了的复杂逻辑。
+| 选择 | 结论 | 理由 |
+|---|---|---|
+| **SpEL（默认）** | **保持** | 用户可配置场景最安全；VID Map **5.202µs**，仍低于 10µs；已有实现、解析缓存和校验 |
+| **Aviator** | **性能首选备选** | 算术 **0.980µs**、均值 **1.559µs**，约比 SpEL 快 3.3 倍；需要函数/对象白名单 |
+| **QLExpress** | **需要沙箱 + 复杂规则时** | 均值 **2.581µs**，比 SpEL 快约 2 倍；提供沙箱模式/风险方法开关；体量大 |
+| **MVEL** | **仅可信内部配置** | 均值 **1.165µs** 最快，但默认无沙箱；相对 Aviator 只快 **1.34 倍**，不值得为 1.34 倍承担 RCE 风险 |
 
-3. **性能真成为瓶颈时，优先评估 Aviator 或 JEXL**，而不是 MVEL/OGNL。
-   - Aviator 三场景均值 **1.10µs**，约比生产形态 SpEL 快 5~7 倍；JEXL **3.18µs**，接近纯 SpEL、低于生产形态 SpEL，且有权限模型。
-   - 用 `AlarmExpressionEvaluator` 接口做可替换实现，保持配置/校验/审计不变。
-   - 替换前先用实际规则集复测：当前微基准只代表单条简单表达式，真实规则的数量、变量数、Map 访问比例都会影响结果。
+关键判断：
 
-4. **不要因为 MVEL 快 11 倍就选 MVEL**。
-   - 报警条件是用户输入，MVEL 默认能调用任意 Java 方法/构造器；要做安全沙箱，成本远高于 11 倍求值差异。
-   - 当前生产形态单次 5~7µs，在整条链路（Redis Lua、Mongo 落库、通知）里占比很小；按 `规则数 × trace 率 × 7µs` 估算，例如 10 条规则 × 1000 trace/s ≈ 7% 单核，只有规则数/trace 率非常高时才需要重新评估。
+1. **报警条件是用户可配置的 → 默认 SpEL**。不要把 MVEL 直接暴露给页面配置；MVEL 默认能执行任意 Java 方法/构造器，沙箱成本高。
+2. **如果 SpEL 成为性能瓶颈**：优先 **Aviator + 严格白名单**（算术场景最快、均值 1.56µs）；需要沙箱或流程控制时用 **QLExpress**（2.58µs）。
+3. **MVEL 的“性能太强”主要是 bean 属性口径的假象**：bean 属性下 MVEL 0.315µs、Aviator 1.098µs（3.5x）；真实 VID Map 下 MVEL 1.165µs、Aviator 1.559µs（**1.34x**）。为 1.34 倍选择无沙箱引擎不划算。
+4. **如果表达式只由可信工程师编写、有审计和隔离**，MVEL 可以作为高性能选项；但即使如此，也建议优先 Aviator——速度接近、风险更低。
+5. **SpEL 的 5.202µs 不是免费的性能债**：按 `规则数 × trace 率 × 5.2µs` 估算，10 条规则 × 1000 trace/s ≈ 5.2% 单核；规则数/trace 率非常高时再考虑替换。
 
-## 6. 复现
+### 6.2 通用建议
+
+1. **能用结构化条件就不用表达式**。阈值、区间、AND/OR、X-of-Y 窗口由 `AlarmConditionEvaluator` 直接判断，无 parse、无反射、无沙箱问题。
+2. **引擎替换用 `AlarmExpressionEvaluator` 接口隔离**，保持配置/校验/审计不变；替换前用实际规则集复测。
+3. **安全评审优先于微基准**：MVEL/OGNL 默认能力过强；Aviator/JEXL 需要白名单；SpEL 的 `SimpleEvaluationContext` + AST 白名单是当前最清晰的边界。
+
+## 7. 复现
 
 ```bash
 # 构建
@@ -141,6 +190,12 @@ LANG_ENGINES=spel SKIP_ENGINE=1 SKIP_MATRIX=1 \
 
 # SpEL 生产形态探针
 java -cp jdk19-nashorn/target/jdk19-bench.jar org.benchmark.SpelProdProbe
+
+# 四选一 VID Map 探针（spel / aviator / qlexpress / mvel）
+FOUR_ENGINE=spel java -cp jdk19-nashorn/target/jdk19-bench.jar org.benchmark.FourWayProbe
+FOUR_ENGINE=aviator java -cp jdk19-nashorn/target/jdk19-bench.jar org.benchmark.FourWayProbe
+FOUR_ENGINE=qlexpress java -cp jdk19-nashorn/target/jdk19-bench.jar org.benchmark.FourWayProbe
+FOUR_ENGINE=mvel java -cp jdk19-nashorn/target/jdk19-bench.jar org.benchmark.FourWayProbe
 ```
 
 Docker（远程 192.168.2.31）：
@@ -153,6 +208,12 @@ docker run --rm --cpuset-cpus=3 \
   bench-fast
 docker run --rm --entrypoint java bench-fast \
   -cp /benchmark.jar org.benchmark.SpelProdProbe
+
+# 四选一 VID Map 探针
+for e in spel aviator qlexpress mvel; do
+  docker run --rm --cpuset-cpus=3 --entrypoint java -e FOUR_ENGINE=$e \
+    bench-fast -cp /benchmark.jar org.benchmark.FourWayProbe
+done
 ```
 
 ## 附录：墙钟时间（µs/op，3 次中位数）
