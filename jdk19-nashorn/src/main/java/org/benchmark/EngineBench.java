@@ -42,8 +42,8 @@ public class EngineBench {
     private static final int N_SMALL = 10;
     private static final int N_LARGE = 20;
 
-    private static final int ROUNDS_SMALL = envInt("BENCH_ROUNDS_SMALL", 5_000);
-    private static final int ROUNDS_LARGE = envInt("BENCH_ROUNDS_LARGE", 200);
+    private static final int ROUNDS_SMALL = envInt("BENCH_ROUNDS_SMALL", 100_000);
+    private static final int ROUNDS_LARGE = envInt("BENCH_ROUNDS_LARGE", 10_000);
 
     private static final String GROOVY_CLASS = """
         class Fibonacci {

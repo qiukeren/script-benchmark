@@ -81,11 +81,22 @@ public class Main {
                 log.error("engine bench failed", t);
             }
         }
+        if (!"1".equals(System.getenv("SKIP_LANGUAGE_BENCH"))) {
+            try {
+                LanguageBench.run();
+            } catch (Throwable t) {
+                log.error("language bench failed", t);
+            }
+        }
         if (!StringUtils.isEmpty(System.getenv("MAX_SECOND"))) {
             maxTimeout = Long.parseLong(System.getenv("MAX_SECOND")) * 1000 * 1000 * 1000;
         }
         if (!StringUtils.isEmpty(System.getenv("MAX_ROUND"))) {
             maxRound = Long.parseLong(System.getenv("MAX_ROUND"));
+        }
+
+        if ("1".equals(System.getenv("SKIP_MATRIX"))) {
+            return;
         }
 
         final ScriptEngineManager factory = new ScriptEngineManager();
@@ -96,9 +107,6 @@ public class Main {
         List<Language> languages = g.fromJson(meta, new TypeToken<List<Language>>() {
         }.getType());
 
-        if ("1".equals(System.getenv("SKIP_MATRIX"))) {
-            return;
-        }
         languages.forEach(language -> {
             language.getScripts().forEach(scriptMeta -> {
                 SCRIPT_RUNTIMES.forEach(scriptRuntime -> {
