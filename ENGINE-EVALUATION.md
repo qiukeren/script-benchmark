@@ -236,7 +236,127 @@ README 的 `0.004ms` 是 **100,000 轮**的平均值，主机是 Oracle 17 / 服
 | 报警条件 / 仅可信内部 | **MVEL**（谨慎） | 1.17µs，最快但无沙箱 |
 | 高频热路径 | 不要用 **JShell** | 单次 2~5.6 秒 |
 
-## 6. 合并结论
+## 6. 现有 Actionlet 契约的 Java 接入评估
+
+### 6.1 现有契约
+
+`ICodeStorageServiceImpl.executeActionlet(function, script, data)` 的链路是：
+
+1. `IScriptCacheService.getScriptInstance(script)`：`GroovyShell.parseClass` 编译一次，Guava 缓存 `Class<?>`（max 1000，10 分钟），每次 `newInstance()`。
+2. `executeActionletInstance`：
+   - 通过 `GenericTypeUtils` 解析 `GroovyActionletExecutor<Request, Response>` 的泛型；
+   - `function` 为空或 `execute`：JSON 转 `Request`，调 `execute`，结果转 `Response`；
+   - 否则 `executeByName` 反射找同名 public 方法，`method.invoke(instance, data)`。
+3. 脚本是**实现 `GroovyActionletExecutor` 的类**，不是单个表达式。
+
+### 6.2 能否用 Java 这样接入？
+
+**可以，但只有 liquor 是「直接替换」；表达式引擎不能直接实现这个契约。**
+
+| 引擎 | 能否直接接入 | 接入方式 | 结论 |
+|---|---|---|---|
+| **Groovy** | ✅ 现有 | `GroovyShell.parseClass` → `Class<?>` → `newInstance` | 无需改；当前实现 |
+| **liquor** | ✅ **直接** | `DynamicCompiler` → `Class<?>` → `newInstance` → `execute`/方法 | **Java 语法替代的首选**；需 JDK |
+| **java-scriptengine** | ⚠️ 部分 | `CompiledScript` 不暴露 `Class<?>`；named/data args 不支持 | 只能 no-arg `execute`/`Supplier`/`Runnable`；要改缓存 API |
+| **sormuras** | ⚠️ 部分 | 只能方法体/局部类；缓存 `CompiledScript` 每次 eval | 不推荐；项目停更 |
+| **JShell** | ❌ | 每次 eval 重放片段 | 秒级，不适合热路径 |
+| **SpEL** | ❌ | 表达式引擎；需适配器 | 适合报警条件，不适合类/函数 |
+| **Aviator** | ❌ | 表达式/函数引擎；需适配器 | 适合条件；需白名单 |
+| **QLExpress** | ⚠️ 部分 | 可定义函数/按名执行；数据模型是 Context | 需单独 API；有沙箱；体量大 |
+| **MVEL** | ❌ | 表达式/函数引擎；需适配器 | 无沙箱；仅可信配置 |
+
+### 6.3 liquor 接入方案（保持现有 `executeActionlet` 签名）
+
+```java
+public final class JavaScriptCacheService {
+
+    private static final LoadingCache<String, Class<?>> CACHE = CacheBuilder.newBuilder()
+        .maximumSize(1000)
+        .expireAfterAccess(10, TimeUnit.MINUTES)
+        .build(new CacheLoader<>() {
+            @Override
+            public Class<?> load(String script) throws Exception {
+                DynamicCompiler compiler = new DynamicCompiler(
+                    JavaScriptCacheService.class.getClassLoader());
+                compiler.addSource("Actionlet", script); // 固定 public class 名
+                compiler.compile();
+                if (!compiler.getErrors().isEmpty()) {
+                    throw new IllegalArgumentException(String.join("\n", compiler.getErrors()));
+                }
+                return compiler.getClassLoader().loadClass("Actionlet");
+            }
+        });
+
+    public static <T> T getScriptInstance(String script) {
+        try {
+            return (T) CACHE.get(script).getDeclaredConstructor().newInstance();
+        } catch (Exception e) {
+            throw new RuntimeException("执行脚本失败：" + e.getMessage(), e);
+        }
+    }
+}
+```
+
+脚本契约：
+
+```java
+import cc.cczn.matrix.data.datamodel.GroovyActionletExecutor;
+import java.util.Map;
+
+public class Actionlet implements GroovyActionletExecutor<Map<String, Object>, Object> {
+    @Override
+    public Object execute(Map<String, Object> request) {
+        return request.get("vid");
+    }
+}
+```
+
+调用方保持原样：
+
+```java
+public static Object executeActionlet(String function, String script, Object data) throws Exception {
+    GroovyActionletExecutor actionlet = JavaScriptCacheService.getScriptInstance(script);
+    return executeActionletInstance(actionlet, function, data);
+}
+```
+
+具名函数：
+
+```java
+public Object handle(Map<String, Object> request) {
+    return request.get("vid");
+}
+```
+
+必须注意：
+
+1. **JDK 运行时**：`DynamicCompiler` 依赖 `javax.tools.JavaCompiler`，生产必须是 JDK，不能是 JRE；先检查 `ToolProvider.getSystemJavaCompiler() != null`。Groovy 不需要 javac。
+2. **固定类名/包名**：liquor 的 `addSource` 需要 public 类名；约定脚本写 `public class Actionlet`。如果脚本声明了 `package`，`loadClass` 要用全限定名；现有 Groovy 脚本若类名任意，需要重命名或解析源码。
+3. **具名方法的类型转换**：`executeByName` 目前把 `data` 原样传给 `method.invoke`；方法参数是 `Map`/`Object` 没问题，是具体 DTO 会 `IllegalArgumentException`。建议补：
+   ```java
+   if (method.getParameterCount() != 1) {
+       throw new IllegalArgumentException("只支持单参数函数：" + method);
+   }
+   Class<?> paramType = method.getParameterTypes()[0];
+   Object arg = JsonUtil.parseString(JsonUtil.toJsonString(data), paramType);
+   return method.invoke(actionletExecutor, arg);
+   ```
+   或者统一走 `execute` 路径（已有 JSON 转换）；基本类型参数、重载方法需要额外处理。
+4. **泛型必须具体**：Java 类要声明 `implements GroovyActionletExecutor<Request, Response>`；raw 接口会退化成 `Object.class`，JSON 转出来是 Map，可能 `ClassCastException`，而现有 fallback 仍可能失败。
+5. **类加载器与缓存**：每个脚本一个 `DynamicCompiler`/`DynamicClassLoader`，固定类名不会冲突；缓存 `Class<?>` 时注意 metaspace，1000 条/10 分钟 TTL 要压测。首次编译有延迟（liquor 约 852ms，Groovy 约 4.2s，Celeron 实测），建议保存时预编译或预热。
+6. **安全**：动态编译 Java 就是任意代码执行，没有沙箱；与 Groovy 一样需要人工 review，不能暴露给不可信用户。要沙箱就用 SpEL/Aviator/QLExpress 的受限表达式，不要用 Java 类。
+7. **构造器与注入**：`newInstance()` 要求 public 无参构造；脚本内不能用 `@Autowired`，需要 Bean 时用 `ApplicationContextHolder.getBean`（与现有 Groovy 约束一致）。
+8. **实例生命周期**：每次调用新建实例，不共享状态；如果改成缓存实例，必须保证线程安全。
+
+### 6.4 结论
+
+- **要保留现有 `executeActionlet(function, script, data)` 契约，把脚本换成 Java 语法**：选 **liquor**；改动集中在 `IScriptCacheService`，`executeActionletInstance`/`executeByName` 可复用。
+- **要报警条件表达式**：不要把 SpEL/Aviator/QLExpress/MVEL 硬塞进 actionlet；它们不是类/函数引擎，应走 `AlarmExpressionEvaluator` 的表达式路径。
+- **运行时是 JRE**：liquor 不可用，Groovy 是唯一无需 javac 的选择；先确认生产镜像。
+- **安全优先**：Java/Groovy 都是任意代码执行；应使用受限表达式引擎，而不是动态编译 Java。
+
+## 7. 合并结论
+
 
 - 旧 benchmark 可以合并：`jdk19-nashorn` 同一个 jar 同时跑旧矩阵（Nashorn、Groovy）、新引擎评估和表达式引擎。
 - 已删除 `jdk17-nashorn`、`jdk8-nashorn` 和对应 Dockerfile，仅保留 JDK19；Nashorn 仍保留。
@@ -244,7 +364,7 @@ README 的 `0.004ms` 是 **100,000 轮**的平均值，主机是 Oracle 17 / 服
 - 远程 Maven 下载过慢，额外提供 `Dockerfile-jdk19-fast`：本地构建好的 jar 直接进镜像，镜像仍基于 `maven:3.9.0-eclipse-temurin-19`。
 - 表达式引擎（SpEL/OGNL/MVEL/Aviator/QLExpress/JEXL/JUEL）已合并进同一个 jar，入口 `org.benchmark.LanguageBench`，用 `LANG_ENGINES` 过滤。
 
-## 7. 复现
+## 8. 复现
 
 ```bash
 # 本地构建（JDK19）
