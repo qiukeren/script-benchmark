@@ -9,6 +9,11 @@
 > 表达式引擎详细报告：SpEL / OGNL / MVEL / Aviator / QLExpress / JEXL / JUEL 见 [EXPRESSION-EVALUATION.md](./EXPRESSION-EVALUATION.md)
 > **最终候选四选一（VID Map）**：MVEL 1.165µs、Aviator 1.559µs、QLExpress 2.581µs、SpEL 5.202µs，见 4.2
 
+> **最终选型（2026-12-04）**
+> - **Event activation / Alarm trigger 表达式：SpEL**。同一套 `SimpleEvaluationContext` + AST 白名单，5.2µs/条件；Aviator 仅作为性能备选（需白名单）。
+> - **用户 class 脚本：liquor**。完整 Java class，1.6µs，`DynamicCompiler` 返回 `Class<?>`，能复用 `executeActionlet`；java-scriptengine 不选（11.6µs，`CompiledScript` 不暴露 `Class`）。
+> - **前提**：liquor 需要 JDK 运行时；JRE 下用 Groovy 兜底。
+
 ## 1. 验证口径
 
 本轮需求确认：
